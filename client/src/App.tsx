@@ -18,6 +18,7 @@ import AppBar from './components/AppBar';
 import GlobalSearchModal from './components/GlobalSearchModal';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 import PublicBoard from './components/PublicBoard';
+import "./i18n.ts";
 
 type Page = 'boards' | 'users' | 'board' | 'notifications' | 'profile';
 
