@@ -9,6 +9,8 @@ import CustomFieldEditor from './CustomFieldEditor';
 import MarkdownRenderer from './MarkdownRenderer';
 import MarkdownEditor from './MarkdownEditor';
 import { useIsTablet } from '../hooks/useIsTablet';
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 interface KanbanCardProps {
   card: Card;
@@ -45,11 +47,11 @@ function getDueBadge(dueDateStr: string): { label: string; className: string } |
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
   const daysDiff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  if (daysDiff < 0) return { label: 'Overdue', className: 'due-badge due-overdue' };
-  if (daysDiff === 0) return { label: 'Today', className: 'due-badge due-soon' };
-  if (daysDiff === 1) return { label: 'Tomorrow', className: 'due-badge due-soon' };
+  if (daysDiff < 0) return { label: i18next.t('overdue', 'Overdue'), className: 'due-badge due-overdue' };
+  if (daysDiff === 0) return { label: i18next.t('today', 'Today'), className: 'due-badge due-soon' };
+  if (daysDiff === 1) return { label: i18next.t('tomorrow', 'Tomorrow'), className: 'due-badge due-soon' };
   const monthStr = due.toLocaleString('en-US', { month: 'short' });
-  return { label: `${monthStr} ${day}`, className: 'due-badge' };
+  return { label: i18next.t('monthstrDay', '{{monthStr}} {{day}}', { monthStr, day }), className: 'due-badge' };
 }
 
 function timeAgo(dateStr: string): string {
@@ -58,21 +60,21 @@ function timeAgo(dateStr: string): string {
   const secs = Math.floor((now - then) / 1000);
   if (secs < 60) return 'just now';
   const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return i18next.t('minsmAgo', '{{mins}}m ago', { mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return i18next.t('hrshAgo', '{{hrs}}h ago', { hrs });
   const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+  return i18next.t('daysdAgo', '{{days}}d ago', { days });
 }
 
 function formatActivity(action: string, detail: Record<string, any> | null): string {
   switch (action) {
-    case 'created': return 'created this card';
-    case 'moved': return `moved this card from ${detail?.from_column} to ${detail?.to_column}`;
-    case 'archived': return 'archived this card';
-    case 'unarchived': return 'restored this card';
-    case 'title_changed': return `renamed this card from "${detail?.from}" to "${detail?.to}"`;
-    case 'description_changed': return 'updated the description';
+    case 'created': return i18next.t('createdThisCard', 'created this card');
+    case 'moved': return i18next.t('movedThisCardFromValToVal2', 'moved this card from {{val}} to {{val2}}', { val: detail?.from_column, val2: detail?.to_column });
+    case 'archived': return i18next.t('archivedThisCard', 'archived this card');
+    case 'unarchived': return i18next.t('restoredThisCard', 'restored this card');
+    case 'title_changed': return i18next.t('renamedThisCardFromValToVal2', 'renamed this card from "{{val}}" to "{{val2}}"', { val: detail?.from, val2: detail?.to });
+    case 'description_changed': return i18next.t('updatedTheDescription', 'updated the description');
     case 'assignees_changed': {
       const parts: string[] = [];
       if (detail?.added?.length) parts.push(`added ${detail.added.join(', ')}`);
@@ -87,14 +89,14 @@ function formatActivity(action: string, detail: Record<string, any> | null): str
     }
     case 'labels_changed': return 'changed labels';
     case 'due_date_changed': {
-      if (!detail?.from && detail?.to) return `set due date to ${detail.to}`;
-      if (detail?.from && !detail?.to) return 'removed the due date';
-      return `changed due date from ${detail?.from} to ${detail?.to}`;
+      if (!detail?.from && detail?.to) return i18next.t('setDueDateToTo', 'set due date to {{to}}', { to: detail.to });
+      if (detail?.from && !detail?.to) return i18next.t('removedTheDueDate', 'removed the due date');
+      return i18next.t('changedDueDateFromValToVal2', 'changed due date from {{val}} to {{val2}}', { val: detail?.from, val2: detail?.to });
     }
     case 'start_date_changed': {
-      if (!detail?.from && detail?.to) return `set start date to ${detail.to}`;
-      if (detail?.from && !detail?.to) return 'removed the start date';
-      return `changed start date from ${detail?.from} to ${detail?.to}`;
+      if (!detail?.from && detail?.to) return i18next.t('setStartDateToTo', 'set start date to {{to}}', { to: detail.to });
+      if (detail?.from && !detail?.to) return i18next.t('removedTheStartDate', 'removed the start date');
+      return i18next.t('changedStartDateFromValToVal2', 'changed start date from {{val}} to {{val2}}', { val: detail?.from, val2: detail?.to });
     }
     default: return action.replace(/_/g, ' ');
   }
@@ -141,6 +143,7 @@ function avatarInitial(name: string): string {
 }
 
 export default function KanbanCard({ card, userRole, isEditing, isSelected = false, selectionActive = false, onToggleSelect, onEditStart, onEditEnd, onDelete, onArchive, onUpdate, boardLabels = [], boardId, isMobile = false, columns = [], onMoveToColumn, boardMembers = [], customFields = [], dragHandleProps }: KanbanCardProps) {
+  const { t } = useTranslation()
   const isTouchDevice = useIsTablet();
   const canWrite = userRole === 'ADMIN' || userRole === 'EDITOR';
   const canComment = userRole === 'ADMIN' || userRole === 'EDITOR';
@@ -223,13 +226,13 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
   const cardShortcuts: Shortcut[] = useMemo(() => {
     if (!isEditing || !canWrite) return [];
     return [
-      { key: 'Escape', description: 'Close card detail', group: 'Card' as const, action: () => onEditEnd() },
-      { key: 'e', description: 'Edit title', group: 'Card' as const, action: () => titleInputRef.current?.focus() },
-      { key: 'l', description: 'Labels', group: 'Card' as const, action: () => labelSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) },
-      { key: 'a', description: 'Assignees', group: 'Card' as const, action: () => inputRef.current?.focus() },
-      { key: 'd', description: 'Due date', group: 'Card' as const, action: () => dueDateInputRef.current?.showPicker?.() || dueDateInputRef.current?.focus() },
+      { key: 'Escape', description: t('closeCardDetail', 'Close card detail'), group: 'Card' as const, action: () => onEditEnd() },
+      { key: 'e', description: t('editTitle', 'Edit title'), group: 'Card' as const, action: () => titleInputRef.current?.focus() },
+      { key: 'l', description: t('labels', 'Labels'), group: 'Card' as const, action: () => labelSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) },
+      { key: 'a', description: t('assignees', 'Assignees'), group: 'Card' as const, action: () => inputRef.current?.focus() },
+      { key: 'd', description: t('dueDate', 'Due date'), group: 'Card' as const, action: () => dueDateInputRef.current?.showPicker?.() || dueDateInputRef.current?.focus() },
       {
-        key: 'Enter', meta: true, description: 'Save description', group: 'Card' as const,
+        key: 'Enter', meta: true, description: t('saveDescription', 'Save description'), group: 'Card' as const,
         action: () => {
           if (editDescription !== (card.description || '')) {
             onUpdate({ description: editDescription });
@@ -237,7 +240,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         },
       },
       {
-        key: '[', description: 'Move to previous column', group: 'Card' as const,
+        key: '[', description: t('moveToPreviousColumn', 'Move to previous column'), group: 'Card' as const,
         action: () => {
           if (!onMoveToColumn || columns.length === 0) return;
           const currentColIdx = columns.findIndex(c => c.cards?.some(cc => cc.id === card.id));
@@ -245,7 +248,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         },
       },
       {
-        key: ']', description: 'Move to next column', group: 'Card' as const,
+        key: ']', description: t('moveToNextColumn', 'Move to next column'), group: 'Card' as const,
         action: () => {
           if (!onMoveToColumn || columns.length === 0) return;
           const currentColIdx = columns.findIndex(c => c.cards?.some(cc => cc.id === card.id));
@@ -808,7 +811,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         value={editTitle}
         onChange={(e) => setEditTitle(e.target.value)}
         className="card-edit-title"
-        placeholder="Card title"
+        placeholder={t('cardTitle', 'Card title')}
         autoFocus={!isMobile}
         onBlur={() => {
           if (editTitle.trim() && editTitle !== card.title) {
@@ -846,13 +849,13 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             {editAssignees.map((assignee, index) => (
               <div key={assignee.user_id || assignee.display_name || index} className={`assignee-chip${assignee.user_id ? ' member-chip' : ''}`}>
                 <span className="chip-name">{assignee.username || assignee.display_name}</span>
-                <button type="button" onClick={() => removeAssignee(assignee)} className="chip-remove" aria-label="Remove">×</button>
+                <button type="button" onClick={() => removeAssignee(assignee)} className="chip-remove" aria-label={t('remove', 'Remove')}>×</button>
               </div>
             ))}
           </div>
         )}
         <div className="assignee-input-wrapper">
-          <input ref={inputRef} type="text" onChange={(e) => handleAssigneeInputChange(e.target.value)} onKeyDown={handleKeyDown} placeholder="Type @ to assign..." className="assignee-input" maxLength={100} />
+          <input ref={inputRef} type="text" onChange={(e) => handleAssigneeInputChange(e.target.value)} onKeyDown={handleKeyDown} placeholder={t('typeToAssign', 'Type @ to assign...')} className="assignee-input" maxLength={100} />
           {(() => {
             const filterLower = autocompleteFilter.toLowerCase();
             const assignedUserIds = new Set(editAssignees.filter(a => a.user_id).map(a => a.user_id));
@@ -888,7 +891,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                     className={`mention-item mention-item-freetext${filteredMembers.length === selectedIndex ? ' selected' : ''}`}
                     onClick={() => addAssignee({ id: '', user_id: null, username: null, display_name: autocompleteFilter.trim() })}
                     onMouseEnter={() => setSelectedIndex(filteredMembers.length)}>
-                    Add "{autocompleteFilter.trim()}"
+                    {t('add', 'Add "')}{autocompleteFilter.trim()}"
                   </div>
                 )}
               </div>
@@ -900,7 +903,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       {/* Move to column (mobile only) */}
       {isMobile && columns.length > 1 && onMoveToColumn && (
         <div className="card-move-to">
-          <label htmlFor={`move-to-${card.id}`}>Move to</label>
+          <label htmlFor={`move-to-${card.id}`}>{t('moveTo', 'Move to')}</label>
           <select
             id={`move-to-${card.id}`}
             value={card.column_id}
@@ -921,37 +924,37 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       <MarkdownEditor
         value={editDescription}
         onChange={setEditDescription}
-        placeholder="Description (optional)"
+        placeholder={t('descriptionOptional', 'Description (optional)')}
         maxLength={10000}
       />
       {editDescription !== (card.description || '') && (
-        <button type="button" onClick={handleSaveDescription} className="btn-secondary btn-sm" style={{ alignSelf: 'flex-start', marginTop: 0, marginBottom: '0.5rem' }}>Save description</button>
+        <button type="button" onClick={handleSaveDescription} className="btn-secondary btn-sm" style={{ alignSelf: 'flex-start', marginTop: 0, marginBottom: '0.5rem' }}>{t('saveDescription', 'Save description')}</button>
       )}
 
       {/* Parent card indicator */}
       {parentCard && (
         <div className="parent-card-indicator">
-          <span className="parent-indicator-label">↑ Part of:</span>
+          <span className="parent-indicator-label">{t('partOf', '↑ Part of:')}</span>
           <span className="parent-indicator-title">{parentCard.title}</span>
         </div>
       )}
 
       <div className="date-range-picker">
         <div className="due-date-picker">
-          <label htmlFor={`start-date-${card.id}`}>Start date</label>
+          <label htmlFor={`start-date-${card.id}`}>{t('startDate', 'Start date')}</label>
           <div className="due-date-input-row">
             <input type="date" id={`start-date-${card.id}`} value={editStartDate} onChange={(e) => { setEditStartDate(e.target.value); onUpdate({ start_date: e.target.value || null }); }} className="due-date-input" />
             {editStartDate && (
-              <button type="button" onClick={() => { setEditStartDate(''); onUpdate({ start_date: null }); }} className="btn-icon btn-sm due-date-clear" aria-label="Clear start date">×</button>
+              <button type="button" onClick={() => { setEditStartDate(''); onUpdate({ start_date: null }); }} className="btn-icon btn-sm due-date-clear" aria-label={t('clearStartDate', 'Clear start date')}>×</button>
             )}
           </div>
         </div>
         <div className="due-date-picker">
-          <label htmlFor={`due-date-${card.id}`}>Due date</label>
+          <label htmlFor={`due-date-${card.id}`}>{t('dueDate', 'Due date')}</label>
           <div className="due-date-input-row">
             <input ref={dueDateInputRef} type="date" id={`due-date-${card.id}`} value={editDueDate} onChange={(e) => { setEditDueDate(e.target.value); onUpdate({ due_date: e.target.value || null }); }} className="due-date-input" />
             {editDueDate && (
-              <button type="button" onClick={() => { setEditDueDate(''); onUpdate({ due_date: null }); }} className="btn-icon btn-sm due-date-clear" aria-label="Clear due date">×</button>
+              <button type="button" onClick={() => { setEditDueDate(''); onUpdate({ due_date: null }); }} className="btn-icon btn-sm due-date-clear" aria-label={t('clearDueDate', 'Clear due date')}>×</button>
             )}
           </div>
         </div>
@@ -960,7 +963,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       {/* Custom Fields */}
       {customFields.length > 0 && (
         <div className="custom-fields-section">
-          <span className="section-label">Custom Fields</span>
+          <span className="section-label">{t('customFields', 'Custom Fields')}</span>
           {customFields.map(field => (
             <div key={field.id} className="custom-field-row">
               <label className="custom-field-label">{field.name}</label>
@@ -981,11 +984,9 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
           <button type="button" className="section-toggle" onClick={() => setShowSubtasks(!showSubtasks)}>
             <svg className={`section-chevron${showSubtasks ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 14l2 2 4-4"/></svg>
-            <span className="section-toggle-label">Subtasks</span>
+            <span className="section-toggle-label">{t('subtasks', 'Subtasks')}</span>
             {subtasks.length > 0 && (
-              <span className="checklist-progress-text">
-                {subtasks.filter(s => s.column_id === columns[columns.length - 1]?.id).length}/{subtasks.length}
-              </span>
+              <span className="checklist-progress-text">{t('lengthlength2', '{{length}}/{{length2}}', { length: subtasks.filter(s => s.column_id === columns[columns.length - 1]?.id).length, length2: subtasks.length })}</span>
             )}
           </button>
           {showSubtasks && (
@@ -994,7 +995,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
               ) : (
                 <>
-                  {subtasks.length === 0 && <p className="empty-comments">No subtasks yet.</p>}
+                  {subtasks.length === 0 && <p className="empty-comments">{t('noSubtasksYet', 'No subtasks yet.')}</p>}
                   {subtasks.map(subtask => {
                     const isInLastColumn = columns.length > 0 && subtask.column_id === columns[columns.length - 1].id;
                     const dueBadge = subtask.due_date ? getDueBadge(subtask.due_date) : null;
@@ -1027,7 +1028,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                         type="text"
                         value={newSubtaskTitle}
                         onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                        placeholder="Add subtask..."
+                        placeholder={t('addSubtask', 'Add subtask...')}
                         className="subtask-input"
                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleCreateSubtask(); } }}
                         maxLength={255}
@@ -1047,11 +1048,9 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowChecklist(!showChecklist)}>
           <svg className={`section-chevron${showChecklist ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span className="section-toggle-label">Checklist</span>
+          <span className="section-toggle-label">{t('checklist', 'Checklist')}</span>
           {checklistItems.length > 0 && (
-            <span className="checklist-progress-text">
-              {checklistItems.filter(i => i.checked).length}/{checklistItems.length}
-            </span>
+            <span className="checklist-progress-text">{t('lengthlength2', '{{length}}/{{length2}}', { length: checklistItems.filter(i => i.checked).length, length2: checklistItems.length })}</span>
           )}
         </button>
         {showChecklist && (
@@ -1065,7 +1064,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                   <div className="checklist-item">
                     <input type="checkbox" checked={item.checked} onChange={() => handleToggleChecklistItem(item)} />
                     <span className={item.checked ? 'checked-text' : ''}>{item.text}</span>
-                    <button type="button" onClick={() => handleDeleteChecklistItem(item.id)} className="checklist-delete" aria-label="Delete item">×</button>
+                    <button type="button" onClick={() => handleDeleteChecklistItem(item.id)} className="checklist-delete" aria-label={t('deleteItem', 'Delete item')}>×</button>
                   </div>
                   <div className="checklist-meta-row">
                     <div className="checklist-meta-assignee-wrapper">
@@ -1080,7 +1079,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                         <div className="checklist-assignee-dropdown">
                           <button type="button" className="checklist-assignee-option"
                             onClick={() => { handleChecklistItemUpdate(item.id, { assignee_name: null, assignee_user_id: null } as any); setAssigneeDropdownItemId(null); }}>
-                            Unassign
+                            {t('unassign', 'Unassign')}
                           </button>
                           {boardMembers.map(m => (
                             <button type="button" key={m.id}
@@ -1116,7 +1115,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                   type="text"
                   value={newChecklistItem}
                   onChange={(e) => setNewChecklistItem(e.target.value)}
-                  placeholder="Add item..."
+                  placeholder={t('addItem', 'Add item...')}
                   className="checklist-input"
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddChecklistItem(); } }}
                   maxLength={500}
@@ -1134,7 +1133,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowAttachments(!showAttachments)}>
           <svg className={`section-chevron${showAttachments ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-          <span className="section-toggle-label">Attachments</span>
+          <span className="section-toggle-label">{t('attachments', 'Attachments')}</span>
           {attachments.length > 0 && (
             <span className="section-toggle-count">{attachments.length}</span>
           )}
@@ -1152,7 +1151,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 onDrop={handleFileDrop}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <span className="dropzone-text">{dragOver ? 'Drop files here' : 'Drop files or click to upload'}</span>
+                <span className="dropzone-text">{dragOver ? t('dropFilesHere', 'Drop files here') : t('dropFilesOrClickToUpload', 'Drop files or click to upload')}</span>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -1165,7 +1164,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                   <div className="attachment-progress-bar" style={{ width: `${uploadProgress}%` }} />
                 </div>
               )}
-              {attachments.length === 0 && <p className="empty-comments">No attachments yet. You can also paste images.</p>}
+              {attachments.length === 0 && <p className="empty-comments">{t('noAttachmentsYetYouCanAlsoPasteImages', 'No attachments yet. You can also paste images.')}</p>}
               <div className="attachment-list">
                 {attachments.map(att => (
                   <div key={att.id} className="attachment-item">
@@ -1186,7 +1185,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                       </div>
                     </div>
                     {(String(att.uploader_id) === String(userId) || userRole === 'ADMIN') && (
-                      <button type="button" className="attachment-delete" onClick={() => handleDeleteAttachment(att.id)} aria-label="Delete attachment">&times;</button>
+                      <button type="button" className="attachment-delete" onClick={() => handleDeleteAttachment(att.id)} aria-label={t('deleteAttachment', 'Delete attachment')}>{t('times', '&times;')}</button>
                     )}
                   </div>
                 ))}
@@ -1202,7 +1201,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowRelations(!showRelations)}>
           <svg className={`section-chevron${showRelations ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span className="section-toggle-label">Relations</span>
+          <span className="section-toggle-label">{t('relations', 'Relations')}</span>
           {(relations.blocks.length + relations.blocked_by.length + relations.relates_to.length) > 0 && (
             <span className="section-toggle-count">{relations.blocks.length + relations.blocked_by.length + relations.relates_to.length}</span>
           )}
@@ -1211,12 +1210,12 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
           <div className="section-content">
             {relations.blocks.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Blocks</div>
+                <div className="relation-group-label">{t('blocks', 'Blocks')}</div>
                 <div className="relation-chips">
                   {relations.blocks.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-blocks">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
-                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>&times;</button>}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
+                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>{t('times', '&times;')}</button>}
                     </span>
                   ))}
                 </div>
@@ -1224,12 +1223,12 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             )}
             {relations.blocked_by.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Blocked by</div>
+                <div className="relation-group-label">{t('blockedBy', 'Blocked by')}</div>
                 <div className="relation-chips">
                   {relations.blocked_by.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-blocked">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
-                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>&times;</button>}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
+                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>{t('times', '&times;')}</button>}
                     </span>
                   ))}
                 </div>
@@ -1237,12 +1236,12 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             )}
             {relations.relates_to.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Related to</div>
+                <div className="relation-group-label">{t('relatedTo', 'Related to')}</div>
                 <div className="relation-chips">
                   {relations.relates_to.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-related">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
-                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>&times;</button>}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
+                      {canWrite && <button type="button" className="relation-chip-remove" onClick={() => handleRemoveRelation(r.card_id)}>{t('times', '&times;')}</button>}
                     </span>
                   ))}
                 </div>
@@ -1252,16 +1251,16 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
               <div className="relation-add">
                 <div className="relation-add-row">
                   <select value={relationTypeSelect} onChange={(e) => setRelationTypeSelect(e.target.value as any)} className="relation-type-select">
-                    <option value="blocks">Blocks</option>
-                    <option value="blocked_by">Blocked by</option>
-                    <option value="relates_to">Relates to</option>
+                    <option value="blocks">{t('blocks', 'Blocks')}</option>
+                    <option value="blocked_by">{t('blockedBy', 'Blocked by')}</option>
+                    <option value="relates_to">{t('relatesTo', 'Relates to')}</option>
                   </select>
                   <div className="relation-search-wrapper">
                     <input
                       type="text"
                       value={relationSearch}
                       onChange={(e) => setRelationSearch(e.target.value)}
-                      placeholder="Search cards..."
+                      placeholder={t('searchCards', 'Search cards...')}
                       className="relation-search-input"
                     />
                     {relationSearchResults.length > 0 && (
@@ -1287,7 +1286,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowComments(!showComments)}>
           <svg className={`section-chevron${showComments ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span className="section-toggle-label">Comments</span>
+          <span className="section-toggle-label">{t('comments', 'Comments')}</span>
           {comments.length > 0 && (
             <span className="section-toggle-count">{comments.length}</span>
           )}
@@ -1298,7 +1297,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <>
-              {comments.length === 0 && <p className="empty-comments">No comments yet.</p>}
+              {comments.length === 0 && <p className="empty-comments">{t('noCommentsYet', 'No comments yet.')}</p>}
               {comments.map(comment => (
                 <div key={comment.id} className="comment-item">
                   <div className="comment-avatar" style={{ background: avatarColor(comment.username) }}>{avatarInitial(comment.username)}</div>
@@ -1306,7 +1305,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                     <div className="comment-header">
                       <strong>{comment.username}</strong>
                       <span className="comment-time">{timeAgo(comment.created_at)}</span>
-                      <button type="button" onClick={() => handleDeleteComment(comment.id)} className="comment-delete" aria-label="Delete comment">×</button>
+                      <button type="button" onClick={() => handleDeleteComment(comment.id)} className="comment-delete" aria-label={t('deleteComment', 'Delete comment')}>×</button>
                     </div>
                     <div className="comment-bubble"><MarkdownRenderer content={comment.text} /></div>
                   </div>
@@ -1319,13 +1318,13 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                     ref={commentInputRef}
                     value={newComment}
                     onChange={handleCommentChange}
-                    placeholder="Add a comment..."
+                    placeholder={t('addAComment', 'Add a comment...')}
                     className="comment-input"
                     onKeyDown={handleCommentKeyDown}
                     maxLength={5000}
                     rows={1}
                   />
-                  <button type="button" onClick={handleAddComment} className="comment-send-btn" disabled={!newComment.trim()} aria-label="Post comment">
+                  <button type="button" onClick={handleAddComment} className="comment-send-btn" disabled={!newComment.trim()} aria-label={t('postComment', 'Post comment')}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                   </button>
                   {(() => {
@@ -1358,7 +1357,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowActivity(!showActivity)}>
           <svg className={`section-chevron${showActivity ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span className="section-toggle-label">Activity</span>
+          <span className="section-toggle-label">{t('activity', 'Activity')}</span>
           {activityEntries.length > 0 && (
             <span className="section-toggle-count">{activityEntries.length}</span>
           )}
@@ -1369,7 +1368,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <div className="activity-list">
-              {activityEntries.length === 0 && <p className="empty-comments">No activity yet.</p>}
+              {activityEntries.length === 0 && <p className="empty-comments">{t('noActivityYet', 'No activity yet.')}</p>}
               {activityEntries.map(entry => (
                 <div key={entry.id} className="activity-item">
                   <span className="activity-text">
@@ -1422,7 +1421,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       {/* Dates */}
       {card.start_date && (
         <div className="card-detail-field">
-          <span className="card-detail-field-label">Start date</span>
+          <span className="card-detail-field-label">{t('startDate', 'Start date')}</span>
           <span>{new Date(card.start_date.split('T')[0] + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
         </div>
       )}
@@ -1430,7 +1429,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         const badge = getDueBadge(card.due_date);
         return badge ? (
           <div className="card-detail-field">
-            <span className="card-detail-field-label">Due date</span>
+            <span className="card-detail-field-label">{t('dueDate', 'Due date')}</span>
             <span className={badge.className}>{badge.label}</span>
           </div>
         ) : null;
@@ -1439,7 +1438,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       {/* Custom Fields */}
       {customFields.length > 0 && (
         <div className="custom-fields-section">
-          <span className="section-label">Custom Fields</span>
+          <span className="section-label">{t('customFields', 'Custom Fields')}</span>
           {customFields.map(field => (
             <div key={field.id} className="custom-field-row">
               <label className="custom-field-label">{field.name}</label>
@@ -1459,11 +1458,9 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowChecklist(!showChecklist)}>
           <svg className={`section-chevron${showChecklist ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span className="section-toggle-label">Checklist</span>
+          <span className="section-toggle-label">{t('checklist', 'Checklist')}</span>
           {checklistItems.length > 0 && (
-            <span className="checklist-progress-text">
-              {checklistItems.filter(i => i.checked).length}/{checklistItems.length}
-            </span>
+            <span className="checklist-progress-text">{t('lengthlength2', '{{length}}/{{length2}}', { length: checklistItems.filter(i => i.checked).length, length2: checklistItems.length })}</span>
           )}
         </button>
         {showChecklist && (
@@ -1472,7 +1469,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <>
-              {checklistItems.length === 0 && <p className="empty-comments">No checklist items.</p>}
+              {checklistItems.length === 0 && <p className="empty-comments">{t('noChecklistItems', 'No checklist items.')}</p>}
               {checklistItems.map(item => (
                 <div key={item.id} className="checklist-item-group">
                   <div className="checklist-item">
@@ -1503,7 +1500,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowAttachments(!showAttachments)}>
           <svg className={`section-chevron${showAttachments ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-          <span className="section-toggle-label">Attachments</span>
+          <span className="section-toggle-label">{t('attachments', 'Attachments')}</span>
           {attachments.length > 0 && (
             <span className="section-toggle-count">{attachments.length}</span>
           )}
@@ -1514,7 +1511,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <>
-              {attachments.length === 0 && <p className="empty-comments">No attachments.</p>}
+              {attachments.length === 0 && <p className="empty-comments">{t('noAttachments', 'No attachments.')}</p>}
               <div className="attachment-list">
                 {attachments.map(att => (
                   <div key={att.id} className="attachment-item">
@@ -1548,7 +1545,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowRelations(!showRelations)}>
           <svg className={`section-chevron${showRelations ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span className="section-toggle-label">Relations</span>
+          <span className="section-toggle-label">{t('relations', 'Relations')}</span>
           {(relations.blocks.length + relations.blocked_by.length + relations.relates_to.length) > 0 && (
             <span className="section-toggle-count">{relations.blocks.length + relations.blocked_by.length + relations.relates_to.length}</span>
           )}
@@ -1557,11 +1554,11 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
           <div className="section-content">
             {relations.blocks.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Blocks</div>
+                <div className="relation-group-label">{t('blocks', 'Blocks')}</div>
                 <div className="relation-chips">
                   {relations.blocks.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-blocks">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
                     </span>
                   ))}
                 </div>
@@ -1569,11 +1566,11 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             )}
             {relations.blocked_by.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Blocked by</div>
+                <div className="relation-group-label">{t('blockedBy', 'Blocked by')}</div>
                 <div className="relation-chips">
                   {relations.blocked_by.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-blocked">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
                     </span>
                   ))}
                 </div>
@@ -1581,11 +1578,11 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             )}
             {relations.relates_to.length > 0 && (
               <div className="relation-group">
-                <div className="relation-group-label">Related to</div>
+                <div className="relation-group-label">{t('relatedTo', 'Related to')}</div>
                 <div className="relation-chips">
                   {relations.relates_to.map(r => (
                     <span key={r.id} className="relation-chip relation-chip-related">
-                      {r.board_name && <span className="relation-chip-board">{r.board_name} / </span>}{r.column_name && `${r.column_name} / `}{r.title}
+                      {r.board_name && <span className="relation-chip-board">{t('board_name', '{{board_name}} /', { board_name: r.board_name })}</span>}{r.column_name && t('column_name', '{{column_name}} /', { column_name: r.column_name })}{r.title}
                     </span>
                   ))}
                 </div>
@@ -1600,7 +1597,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowComments(!showComments)}>
           <svg className={`section-chevron${showComments ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span className="section-toggle-label">Comments</span>
+          <span className="section-toggle-label">{t('comments', 'Comments')}</span>
           {comments.length > 0 && (
             <span className="section-toggle-count">{comments.length}</span>
           )}
@@ -1611,7 +1608,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <>
-              {comments.length === 0 && <p className="empty-comments">No comments yet.</p>}
+              {comments.length === 0 && <p className="empty-comments">{t('noCommentsYet', 'No comments yet.')}</p>}
               {comments.map(comment => (
                 <div key={comment.id} className="comment-item">
                   <div className="comment-avatar" style={{ background: avatarColor(comment.username) }}>{avatarInitial(comment.username)}</div>
@@ -1620,7 +1617,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                       <strong>{comment.username}</strong>
                       <span className="comment-time">{timeAgo(comment.created_at)}</span>
                       {canComment && (
-                        <button type="button" onClick={() => handleDeleteComment(comment.id)} className="comment-delete" aria-label="Delete comment">×</button>
+                        <button type="button" onClick={() => handleDeleteComment(comment.id)} className="comment-delete" aria-label={t('deleteComment', 'Delete comment')}>×</button>
                       )}
                     </div>
                     <div className="comment-bubble"><MarkdownRenderer content={comment.text} /></div>
@@ -1635,13 +1632,13 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                       ref={commentInputRef}
                       value={newComment}
                       onChange={handleCommentChange}
-                      placeholder="Add a comment..."
+                      placeholder={t('addAComment', 'Add a comment...')}
                       className="comment-input"
                       onKeyDown={handleCommentKeyDown}
                       maxLength={5000}
                       rows={1}
                     />
-                    <button type="button" onClick={handleAddComment} className="comment-send-btn" disabled={!newComment.trim()} aria-label="Post comment">
+                    <button type="button" onClick={handleAddComment} className="comment-send-btn" disabled={!newComment.trim()} aria-label={t('postComment', 'Post comment')}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     </button>
                     {(() => {
@@ -1675,7 +1672,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
         <button type="button" className="section-toggle" onClick={() => setShowActivity(!showActivity)}>
           <svg className={`section-chevron${showActivity ? ' open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           <svg className="section-type-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span className="section-toggle-label">Activity</span>
+          <span className="section-toggle-label">{t('activity', 'Activity')}</span>
           {activityEntries.length > 0 && (
             <span className="section-toggle-count">{activityEntries.length}</span>
           )}
@@ -1686,7 +1683,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
             <div className="loading-inline"><div className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></div></div>
           ) : (
             <div className="activity-list">
-              {activityEntries.length === 0 && <p className="empty-comments">No activity yet.</p>}
+              {activityEntries.length === 0 && <p className="empty-comments">{t('noActivityYet', 'No activity yet.')}</p>}
               {activityEntries.map(entry => (
                 <div key={entry.id} className="activity-item">
                   <span className="activity-text">
@@ -1710,7 +1707,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       return createPortal(
         <div className="card-fullscreen-overlay">
           <div className="card-fullscreen-header">
-            <button onClick={onEditEnd} className="btn-icon" aria-label="Back">←</button>
+            <button onClick={onEditEnd} className="btn-icon" aria-label={t('back', 'Back')}>←</button>
             <h2>{card.title}</h2>
           </div>
           <div className="card-fullscreen-body">
@@ -1723,7 +1720,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
 
     return (
       <div ref={cardRef} className="kanban-card card-detail" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onEditEnd} className="card-detail-close" aria-label="Close">×</button>
+        <button onClick={onEditEnd} className="card-detail-close" aria-label={t('close', 'Close')}>×</button>
         {renderDetailFields()}
       </div>
     );
@@ -1735,25 +1732,25 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       return createPortal(
         <div className="card-fullscreen-overlay">
           <div className="card-fullscreen-header">
-            <button onClick={handleClose} className="btn-icon" aria-label="Back">←</button>
+            <button onClick={handleClose} className="btn-icon" aria-label={t('back', 'Back')}>←</button>
             <h2>{card.title}</h2>
             <div className="card-edit-actions-menu" ref={showCardMenu ? cardMenuRef : undefined}>
               <button
                 className="btn-kebab"
                 onClick={() => setShowCardMenu(!showCardMenu)}
-                title="Card actions"
+                title={t('cardActions', 'Card actions')}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
               </button>
               {showCardMenu && (
                 <div className="kebab-dropdown">
-                  <button onClick={() => { setShowCardMenu(false); onEditEnd(); onArchive(); }}>Archive</button>
+                  <button onClick={() => { setShowCardMenu(false); onEditEnd(); onArchive(); }}>{t('archive', 'Archive')}</button>
                   <div className="kebab-divider" />
-                  <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onEditEnd(); onDelete(); }}>Delete</button>
+                  <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onEditEnd(); onDelete(); }}>{t('delete', 'Delete')}</button>
                 </div>
               )}
             </div>
-            <button onClick={handleClose} className="btn-primary btn-sm">Done</button>
+            <button onClick={handleClose} className="btn-primary btn-sm">{t('done', 'Done')}</button>
           </div>
           <div className="card-fullscreen-body">
             {renderEditFields()}
@@ -1768,7 +1765,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       <div ref={cardRef} className="kanban-card editing" onClick={(e) => e.stopPropagation()}>
         {renderEditFields()}
         <div className="card-edit-actions">
-          <button onClick={handleClose} className="btn-primary btn-sm">Done</button>
+          <button onClick={handleClose} className="btn-primary btn-sm">{t('done', 'Done')}</button>
           <div className="card-edit-actions-menu">
             <button
               ref={cardMenuBtnRef}
@@ -1780,7 +1777,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 }
                 setShowCardMenu(!showCardMenu);
               }}
-              title="Card actions"
+              title={t('cardActions', 'Card actions')}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
             </button>
@@ -1791,9 +1788,9 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 style={{ top: cardMenuPos.top, left: cardMenuPos.left }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <button onClick={() => { setShowCardMenu(false); onEditEnd(); onArchive(); }}>Archive</button>
+                <button onClick={() => { setShowCardMenu(false); onEditEnd(); onArchive(); }}>{t('archive', 'Archive')}</button>
                 <div className="kebab-divider" />
-                <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onEditEnd(); onDelete(); }}>Delete</button>
+                <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onEditEnd(); onDelete(); }}>{t('delete', 'Delete')}</button>
               </div>,
               document.body
             )}
@@ -1833,7 +1830,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
       {card.parent_id && (
         <div className="card-parent-chip">
           <span className="parent-chip-arrow">↑</span>
-          <span className="parent-chip-text">Subtask</span>
+          <span className="parent-chip-text">{t('subtask', 'Subtask')}</span>
         </div>
       )}
       <div className="card-header">
@@ -1851,7 +1848,7 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 }
                 setShowCardMenu(!showCardMenu);
               }}
-              title="Card actions"
+              title={t('cardActions', 'Card actions')}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
             </button>
@@ -1864,13 +1861,13 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
               >
                 {onToggleSelect && (
                   <>
-                    <button onClick={() => { setShowCardMenu(false); onToggleSelect(card.id, false); }}>Select</button>
+                    <button onClick={() => { setShowCardMenu(false); onToggleSelect(card.id, false); }}>{t('select', 'Select')}</button>
                     <div className="kebab-divider" />
                   </>
                 )}
-                <button onClick={() => { setShowCardMenu(false); onArchive(); }}>Archive</button>
+                <button onClick={() => { setShowCardMenu(false); onArchive(); }}>{t('archive', 'Archive')}</button>
                 <div className="kebab-divider" />
-                <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onDelete(); }}>Delete</button>
+                <button className="kebab-danger" onClick={() => { setShowCardMenu(false); onDelete(); }}>{t('delete', 'Delete')}</button>
               </div>,
               document.body
             )}
@@ -1908,22 +1905,16 @@ export default function KanbanCard({ card, userRole, isEditing, isSelected = fal
                 return badge ? <span className={badge.className}>{badge.label}</span> : null;
               })()}
               {hasSubtasks && (
-                <span className={`subtask-badge ${card.subtask_done_count === card.subtask_count ? 'subtask-done' : ''}`}>
-                  ◇ {card.subtask_done_count}/{card.subtask_count}
-                </span>
+                <span className={`subtask-badge ${card.subtask_done_count === card.subtask_count ? 'subtask-done' : ''}`}>{t('subtask_done_countsubtask_count', '◇ {{subtask_done_count}}/{{subtask_count}}', { subtask_done_count: card.subtask_done_count, subtask_count: card.subtask_count })}</span>
               )}
               {card.checklist && card.checklist.total > 0 && (
-                <span className={`checklist-badge ${card.checklist.checked === card.checklist.total ? 'checklist-done' : ''}`}>
-                  {card.checklist.checked}/{card.checklist.total}
-                </span>
+                <span className={`checklist-badge ${card.checklist.checked === card.checklist.total ? 'checklist-done' : ''}`}>{t('checkedtotal', '{{checked}}/{{total}}', { checked: card.checklist.checked, total: card.checklist.total })}</span>
               )}
               {(card.checklist?.overdue ?? 0) > 0 && (
-                <span className="checklist-overdue-badge">
-                  {card.checklist!.overdue} overdue
-                </span>
+                <span className="checklist-overdue-badge">{t('overdueOverdue', '{{overdue}} overdue', { overdue: card.checklist!.overdue })}</span>
               )}
               {relations.blocked_by.length > 0 && (
-                <span className="blocked-badge">Blocked ({relations.blocked_by.length})</span>
+                <span className="blocked-badge">{t('blockedLength', 'Blocked ({{length}})', { length: relations.blocked_by.length })}</span>
               )}
             </div>
           </div>

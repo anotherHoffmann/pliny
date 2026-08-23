@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { Card } from '../types';
 import { api } from '../api';
+import { useTranslation } from 'react-i18next'
 
 interface TimelineBarProps {
   card: Card;
@@ -45,6 +46,7 @@ function formatReadableDate(dateStr: string | null | undefined): string {
 }
 
 export default function TimelineBar({ card, columnName, barColor, dateToPx, pxToDate, zoom, rowIndex, isAdmin, onUpdate, onClick, onBarDragStart, onBarDragEnd, onBarDragMove }: TimelineBarProps) {
+  const { t } = useTranslation()
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [resizeOffset, setResizeOffset] = useState<{ edge: 'left' | 'right'; dx: number } | null>(null);
@@ -266,11 +268,11 @@ export default function TimelineBar({ card, columnName, barColor, dateToPx, pxTo
 
   // #2: human-readable tooltip
   const tooltipDates = card.start_date && card.due_date
-    ? `${formatReadableDate(card.start_date)} – ${formatReadableDate(card.due_date)}`
+    ? t('valVal2', '{{val}} – {{val2}}', { val: formatReadableDate(card.start_date), val2: formatReadableDate(card.due_date) })
     : card.due_date
-    ? `Due ${formatReadableDate(card.due_date)}`
+    ? t('dueVal', 'Due {{val}}', { val: formatReadableDate(card.due_date) })
     : card.start_date
-    ? `Starts ${formatReadableDate(card.start_date)}`
+    ? t('startsVal', 'Starts {{val}}', { val: formatReadableDate(card.start_date) })
     : '';
 
   return (
@@ -292,7 +294,7 @@ export default function TimelineBar({ card, columnName, barColor, dateToPx, pxTo
         }
         onClick();
       }}
-      title={`${card.title}\n${columnName}\n${tooltipDates}`}
+      title={t('titleColumnnameTooltipdates', '{{title}}\n{{columnName}}\n{{tooltipDates}}', { title: card.title, columnName, tooltipDates })}
     >
       {isAdmin && (card.start_date || isDueOnly) && (
         <div className="bar-resize-handle bar-resize-left" onMouseDown={(e) => handleResizeStart('left', e)} />

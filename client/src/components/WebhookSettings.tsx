@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { Webhook, WebhookDelivery } from '../types';
+import { useTranslation } from 'react-i18next'
 
 const WEBHOOK_EVENTS = [
   { value: 'card.created', label: 'Card Created' },
@@ -18,6 +19,7 @@ interface WebhookSettingsProps {
 }
 
 export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
+  const { t } = useTranslation()
   const [webhooks, setWebhooks] = useState<Webhook[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -193,7 +195,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
   };
 
   if (loading) {
-    return <div className="webhook-settings loading">Loading webhooks...</div>;
+    return <div className="webhook-settings loading">{t('loadingWebhooks', 'Loading webhooks...')}</div>;
   }
 
   return (
@@ -205,8 +207,8 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
       {newSecret && (
         <div className="webhook-secret-modal">
           <div className="webhook-secret-content">
-            <h3>Webhook Secret</h3>
-            <p>Copy this secret now. You won't be able to see it again.</p>
+            <h3>{t('webhookSecret', 'Webhook Secret')}</h3>
+            <p>{t('copyThisSecretNowYouWontBeAbleToSeeItAgain', 'Copy this secret now. You won\'t be able to see it again.')}</p>
             <code>{newSecret}</code>
             <button onClick={() => setNewSecret(null)}>Close</button>
           </div>
@@ -217,7 +219,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
         <h3>{boardId ? 'Board Webhooks' : 'Global Webhooks'}</h3>
         {!showForm && (
           <button className="btn-primary" onClick={() => setShowForm(true)}>
-            Add Webhook
+            {t('addWebhook', 'Add Webhook')}
           </button>
         )}
       </div>
@@ -235,7 +237,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
           </div>
 
           <div className="form-group">
-            <label>Events</label>
+            <label>{t('events', 'Events')}</label>
             <div className="webhook-events-grid">
               {WEBHOOK_EVENTS.map(event => (
                 <label key={event.value} className="webhook-event-checkbox">
@@ -251,19 +253,19 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
           </div>
 
           <div className="form-group">
-            <label>Description (optional)</label>
+            <label>{t('descriptionOptional', 'Description (optional)')}</label>
             <input
               type="text"
               value={formDescription}
               onChange={e => setFormDescription(e.target.value)}
-              placeholder="What is this webhook for?"
+              placeholder={t('whatIsThisWebhookFor', 'What is this webhook for?')}
               maxLength={255}
             />
           </div>
 
           <div className="webhook-form-actions">
             <button onClick={resetForm} disabled={saving}>
-              Cancel
+              {t('cancel', 'Cancel')}
             </button>
             <button
               className="btn-primary"
@@ -279,7 +281,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
       <div className="webhook-list">
         {webhooks.length === 0 ? (
           <div className="webhook-empty">
-            No webhooks configured. Add one to get started.
+            {t('noWebhooksConfiguredAddOneToGetStarted', 'No webhooks configured. Add one to get started.')}
           </div>
         ) : (
           webhooks.map(webhook => (
@@ -301,8 +303,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
                   )}
                 </div>
                 <div className="webhook-item-meta">
-                  <span className="webhook-events-count">
-                    {webhook.events.length} event{webhook.events.length !== 1 ? 's' : ''}
+                  <span className="webhook-events-count">{t('lengthEvent', '{{length}} event', { length: webhook.events.length })}{webhook.events.length !== 1 ? 's' : ''}
                   </span>
                   {webhook.last_delivery && (
                     <span
@@ -314,7 +315,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
                           : 'error'
                       }`}
                     >
-                      Last: {webhook.last_delivery.status_code || 'Error'}
+                      {t('last', 'Last:')} {webhook.last_delivery.status_code || 'Error'}
                     </span>
                   )}
                 </div>
@@ -323,7 +324,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
               {selectedWebhook === webhook.id && (
                 <div className="webhook-item-details">
                   <div className="webhook-detail-section">
-                    <h4>Events</h4>
+                    <h4>{t('events', 'Events')}</h4>
                     <div className="webhook-events-tags">
                       {webhook.events.map(event => (
                         <span key={event} className="webhook-event-tag">
@@ -339,22 +340,22 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
                     </button>
                     <button onClick={() => startEdit(webhook)}>Edit</button>
                     <button onClick={() => handleRegenerateSecret(webhook.id)}>
-                      Regenerate Secret
+                      {t('regenerateSecret', 'Regenerate Secret')}
                     </button>
                     <button
                       className="btn-danger"
                       onClick={() => handleDelete(webhook.id)}
                     >
-                      Delete
+                      {t('delete', 'Delete')}
                     </button>
                   </div>
 
                   <div className="webhook-detail-section">
-                    <h4>Recent Deliveries</h4>
+                    <h4>{t('recentDeliveries', 'Recent Deliveries')}</h4>
                     {loadingDeliveries ? (
                       <div className="webhook-deliveries-loading">Loading...</div>
                     ) : deliveries.length === 0 ? (
-                      <div className="webhook-deliveries-empty">No deliveries yet</div>
+                      <div className="webhook-deliveries-empty">{t('noDeliveriesYet', 'No deliveries yet')}</div>
                     ) : (
                       <div className="webhook-deliveries">
                         {deliveries.map(delivery => (
@@ -380,7 +381,7 @@ export default function WebhookSettings({ boardId }: WebhookSettingsProps) {
                                 className="btn-small"
                                 onClick={() => handleRedeliver(delivery.id)}
                               >
-                                Retry
+                                {t('retry', 'Retry')}
                               </button>
                             )}
                           </div>

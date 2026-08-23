@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CustomField } from '../types';
+import { useTranslation } from 'react-i18next'
 
 interface CustomFieldEditorProps {
   field: CustomField;
@@ -9,6 +10,7 @@ interface CustomFieldEditorProps {
 }
 
 export default function CustomFieldEditor({ field, value, onChange, readOnly }: CustomFieldEditorProps) {
+  const { t } = useTranslation()
   const [localValue, setLocalValue] = useState(value || '');
 
   const handleBlur = () => {
@@ -41,7 +43,7 @@ export default function CustomFieldEditor({ field, value, onChange, readOnly }: 
           value={localValue}
           onChange={(e) => setLocalValue(e.target.value)}
           onBlur={handleBlur}
-          placeholder="Set value..."
+          placeholder={t('setValue', 'Set value...')}
           maxLength={500}
         />
       );

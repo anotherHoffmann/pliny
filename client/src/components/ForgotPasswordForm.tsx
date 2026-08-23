@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { api } from '../api';
 import PlinyLogo from './PlinyLogo';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface ForgotPasswordFormProps {
   onBack: () => void;
 }
 
 export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -46,20 +48,20 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
             <div className="auth-result-icon auth-result-icon-success">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
-            <p>If that email is registered, you'll receive a reset link shortly.</p>
+            <p>{t('ifThatEmailIsRegisteredYoullReceiveAResetLinkShortly', 'If that email is registered, you\'ll receive a reset link shortly.')}</p>
             <p className="forgot-password-note">
-              Don't have an email on your account? Contact your administrator to reset your password.
+              {t('dontHaveAnEmailOnYourAccountContactYourAdministratorToResetYourPassword', 'Don\'t have an email on your account? Contact your administrator to reset your password.')}
             </p>
             <button type="button" className="btn-link login-back-link" onClick={onBack}>
-              Back to login
+              {t('backToLogin', 'Back to login')}
             </button>
           </div>
         ) : (
           <>
-            <p className="login-subtitle">Enter your email to receive a password reset link</p>
+            <p className="login-subtitle">{t('enterYourEmailToReceiveAPasswordResetLink', 'Enter your email to receive a password reset link')}</p>
             <form onSubmit={handleSubmit} noValidate>
               <div className="form-group">
-                <label htmlFor="forgot-email">Email</label>
+                <label htmlFor="forgot-email">{t('email', 'Email')}</label>
                 <input
                   type="email"
                   id="forgot-email"
@@ -78,12 +80,12 @@ export default function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) 
               )}
               <button type="submit" disabled={loading || !email.trim()}>
                 {loading ? (
-                  <span className="btn-spinner"><span className="spinner-sm" />Sending…</span>
-                ) : 'Send reset link'}
+                  <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmSending"><span className="spinner-sm" />Sending…</Trans></span>
+                ) : t('sendResetLink', 'Send reset link')}
               </button>
             </form>
             <button type="button" className="btn-link login-back-link" onClick={onBack}>
-              Back to login
+              {t('backToLogin', 'Back to login')}
             </button>
           </>
         )}

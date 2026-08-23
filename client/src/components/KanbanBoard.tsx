@@ -19,6 +19,7 @@ import CustomFieldManager from './CustomFieldManager';
 import DashboardView from './DashboardView';
 import CSVImportModal from './CSVImportModal';
 import BulkActionToolbar from './BulkActionToolbar';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface KanbanBoardProps {
   boardId: string;
@@ -31,6 +32,7 @@ interface KanbanBoardProps {
 }
 
 export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onViewChange, initialCardId, onCardOpened }: KanbanBoardProps) {
+  const { t } = useTranslation()
   const [board, setBoard] = useState<Board | null>(null);
   const [loading, setLoading] = useState(true);
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -464,7 +466,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
   };
 
   const handleDeleteCard = async (cardId: string) => {
-    if (!await confirm('Permanently delete this card?', { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('permanentlyDeleteThisCard', 'Permanently delete this card?'), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteCard(cardId);
       await loadBoard();
@@ -486,7 +488,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
 
   const handleDeleteColumn = async (columnId: string, columnName: string) => {
     setColumnMenuId(null);
-    if (!await confirm(`Delete column "${columnName}" and all its cards?`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('deleteColumnColumnnameAndAllItsCards', 'Delete column "{{columnName}}" and all its cards?', { columnName }), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteColumn(columnId);
       await loadBoard();
@@ -674,7 +676,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
 
   const handleBulkArchive = async () => {
     if (selectedCardIds.size === 0) return;
-    if (!await confirm(`Archive ${selectedCardIds.size} card${selectedCardIds.size > 1 ? 's' : ''}?`, { confirmLabel: 'Archive' })) return;
+    if (!await confirm(t('archiveSizeCardval', 'Archive {{size}} card{{val}}?', { size: selectedCardIds.size, val: selectedCardIds.size > 1 ? 's' : '' }), { confirmLabel: 'Archive' })) return;
     try {
       await Promise.all(
         Array.from(selectedCardIds).map(cardId =>
@@ -693,7 +695,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
 
   const handleBulkDelete = async () => {
     if (selectedCardIds.size === 0) return;
-    if (!await confirm(`Permanently delete ${selectedCardIds.size} card${selectedCardIds.size > 1 ? 's' : ''}? This cannot be undone.`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('permanentlyDeleteSizeCardvalThisCannotBeUndone', 'Permanently delete {{size}} card{{val}}? This cannot be undone.', { size: selectedCardIds.size, val: selectedCardIds.size > 1 ? 's' : '' }), { confirmLabel: 'Delete' })) return;
     try {
       await Promise.all(
         Array.from(selectedCardIds).map(cardId => api.deleteCard(cardId))
@@ -733,7 +735,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
       const a = document.createElement('a');
       a.href = url;
       const safeName = (board?.name || 'board').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
-      a.download = `${safeName}-export.json`;
+      a.download = t('safenameexportjson', '{{safeName}}-export.json', { safeName });
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -786,7 +788,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
   // Board keyboard shortcuts
   const boardShortcuts: Shortcut[] = useMemo(() => [
     {
-      key: 'n', description: 'New card in first column', group: 'Board' as const,
+      key: 'n', description: t('newCardInFirstColumn', 'New card in first column'), group: 'Board' as const,
       disabled: !canEdit || viewMode !== 'board' || !!editingCardId,
       action: () => {
         const firstCol = board?.columns?.[0];
@@ -794,32 +796,32 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
       },
     },
     {
-      key: 'c', description: 'New column', group: 'Board' as const,
+      key: 'c', description: t('newColumn', 'New column'), group: 'Board' as const,
       disabled: !isAdmin || viewMode !== 'board' || !!editingCardId,
       action: () => setShowNewColumn(true),
     },
     {
-      key: 'f', description: 'Focus filter', group: 'Board' as const,
+      key: 'f', description: t('focusFilter', 'Focus filter'), group: 'Board' as const,
       disabled: !!editingCardId,
       action: () => filterInputRef.current?.focus(),
     },
     {
-      key: 'h', description: 'Toggle hide subtasks', group: 'Board' as const,
+      key: 'h', description: t('toggleHideSubtasks', 'Toggle hide subtasks'), group: 'Board' as const,
       disabled: !!editingCardId,
       action: () => setHideSubtasks(prev => !prev),
     },
     {
-      key: 'a', meta: true, description: 'Select all visible cards', group: 'Board' as const,
+      key: 'a', meta: true, description: t('selectAllVisibleCards', 'Select all visible cards'), group: 'Board' as const,
       disabled: viewMode !== 'board' || !!editingCardId,
       action: selectAllVisible,
     },
     {
-      key: 'Escape', description: 'Clear bulk selection', group: 'Board' as const,
+      key: 'Escape', description: t('clearBulkSelection', 'Clear bulk selection'), group: 'Board' as const,
       disabled: selectedCardIds.size === 0 || !!editingCardId,
       action: clearSelection,
     },
     {
-      key: 'Delete', description: 'Archive selected cards', group: 'Board' as const,
+      key: 'Delete', description: t('archiveSelectedCards', 'Archive selected cards'), group: 'Board' as const,
       disabled: selectedCardIds.size === 0 || boardRole === 'VIEWER' || !!editingCardId,
       action: () => handleBulkArchive(),
     },
@@ -828,7 +830,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
   useKeyboardShortcuts(boardShortcuts);
 
   if (loading) return <div className="loading"><div className="spinner"></div></div>;
-  if (!board) return <div>Board not found</div>;
+  if (!board) return <div>{t('boardNotFound', 'Board not found')}</div>;
 
   const totalVisibleCards = board.columns?.reduce((sum, col) => sum + (col.cards || []).filter(filterCard).length, 0) || 0;
   const allVisibleSelected = totalVisibleCards > 0 && selectedCardIds.size === totalVisibleCards;
@@ -840,7 +842,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           <button
             className={`btn-icon view-toggle-btn${viewMode === 'board' ? ' active' : ''}`}
             onClick={() => onViewChange('board')}
-            title="Board view"
+            title={t('boardView', 'Board view')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/>
@@ -849,7 +851,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           <button
             className={`btn-icon view-toggle-btn${viewMode === 'calendar' ? ' active' : ''}`}
             onClick={() => onViewChange('calendar')}
-            title="Calendar view"
+            title={t('calendarView', 'Calendar view')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
@@ -858,7 +860,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           <button
             className={`btn-icon view-toggle-btn${viewMode === 'table' ? ' active' : ''}`}
             onClick={() => onViewChange('table')}
-            title="Table view"
+            title={t('tableView', 'Table view')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>
@@ -867,7 +869,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           <button
             className={`btn-icon view-toggle-btn${viewMode === 'timeline' ? ' active' : ''}`}
             onClick={() => onViewChange('timeline')}
-            title="Timeline view"
+            title={t('timelineView', 'Timeline view')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 6h16M4 12h10M4 18h14"/>
@@ -886,8 +888,8 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
         <button
           className="shortcuts-help-btn desktop-only"
           onClick={() => appBarCtx?.onOpenShortcuts?.()}
-          title="Keyboard shortcuts (?)"
-          aria-label="Keyboard shortcuts"
+          title={t('keyboardShortcuts2', 'Keyboard shortcuts (?)')}
+          aria-label={t('keyboardShortcuts3', 'Keyboard shortcuts')}
         >?</button>
         <button
           onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
@@ -905,40 +907,40 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
         </button>
         <div className={`header-actions-menu${mobileMenuOpen ? ' open' : ''}`}>
           <div className="view-switch-mobile">
-            <button onClick={() => { onViewChange('board'); setMobileMenuOpen(false); }} className={viewMode === 'board' ? 'active' : ''}>Board</button>
-            <button onClick={() => { onViewChange('calendar'); setMobileMenuOpen(false); }} className={viewMode === 'calendar' ? 'active' : ''}>Calendar</button>
-            <button onClick={() => { onViewChange('table'); setMobileMenuOpen(false); }} className={viewMode === 'table' ? 'active' : ''}>Table</button>
-            <button onClick={() => { onViewChange('timeline'); setMobileMenuOpen(false); }} className={viewMode === 'timeline' ? 'active' : ''}>Timeline</button>
-            <button onClick={() => { onViewChange('dashboard'); setMobileMenuOpen(false); }} className={viewMode === 'dashboard' ? 'active' : ''}>Dashboard</button>
+            <button onClick={() => { onViewChange('board'); setMobileMenuOpen(false); }} className={viewMode === 'board' ? 'active' : ''}>{t('board', 'Board')}</button>
+            <button onClick={() => { onViewChange('calendar'); setMobileMenuOpen(false); }} className={viewMode === 'calendar' ? 'active' : ''}>{t('calendar', 'Calendar')}</button>
+            <button onClick={() => { onViewChange('table'); setMobileMenuOpen(false); }} className={viewMode === 'table' ? 'active' : ''}>{t('table', 'Table')}</button>
+            <button onClick={() => { onViewChange('timeline'); setMobileMenuOpen(false); }} className={viewMode === 'timeline' ? 'active' : ''}>{t('timeline', 'Timeline')}</button>
+            <button onClick={() => { onViewChange('dashboard'); setMobileMenuOpen(false); }} className={viewMode === 'dashboard' ? 'active' : ''}>{t('dashboard', 'Dashboard')}</button>
           </div>
           <div className="board-settings">
             <button
               onClick={() => setShowSettingsDropdown(!showSettingsDropdown)}
               className="board-settings-trigger btn-secondary btn-sm"
             >
-              Board ▾
+              {t('board2', 'Board ▾')}
             </button>
             <div className={`board-settings-menu${showSettingsDropdown ? ' open' : ''}`}>
               {isAdmin && (
-                <button onClick={() => { setShowNewColumn(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>+ Add Column</button>
+                <button onClick={() => { setShowNewColumn(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>{t('addColumn', '+ Add Column')}</button>
               )}
               <button onClick={() => { setShowArchived(!showArchived); setShowSettingsDropdown(false); setMobileMenuOpen(false); }} className={showArchived ? 'active' : ''}>
                 {showArchived ? 'Show Active' : 'Archived'}
               </button>
               <div className="board-settings-divider" />
-              <button onClick={() => { setShowMembers(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>Members</button>
+              <button onClick={() => { setShowMembers(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>{t('members', 'Members')}</button>
               {isAdmin && (
                 <>
-                  <button onClick={() => { setShowLabels(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>Labels</button>
-                  <button onClick={() => { setShowFieldManager(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>Custom Fields</button>
+                  <button onClick={() => { setShowLabels(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>{t('labels', 'Labels')}</button>
+                  <button onClick={() => { setShowFieldManager(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>{t('customFields', 'Custom Fields')}</button>
                   <div className="board-settings-divider" />
-                  <button onClick={handleExportCsv}>Export CSV</button>
+                  <button onClick={handleExportCsv}>{t('exportCsv', 'Export CSV')}</button>
                   <button onClick={handleExportJson} disabled={exportingJson}>{exportingJson ? 'Exporting...' : 'Export JSON'}</button>
-                  <button onClick={() => { setShowCsvImport(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>Import CSV</button>
+                  <button onClick={() => { setShowCsvImport(true); setShowSettingsDropdown(false); setMobileMenuOpen(false); }}>{t('importCsv', 'Import CSV')}</button>
                   <div className="board-settings-divider" />
                   <div className="board-settings-section">
                     <button onClick={handleTogglePublicLink} disabled={publicLinkLoading}>
-                      {publicLinkLoading ? 'Updating...' : publicUrl ? 'Disable Public Link' : 'Share Publicly'}
+                      {publicLinkLoading ? 'Updating...' : publicUrl ? t('disablePublicLink', 'Disable Public Link') : 'Share Publicly'}
                     </button>
                     {publicUrl && (
                       <div className="public-link-row" onClick={(e) => e.stopPropagation()}>
@@ -967,12 +969,12 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           type="text"
           value={filterText}
           onChange={(e) => setFilterText(e.target.value)}
-          placeholder="Search cards..."
+          placeholder={t('searchCards', 'Search cards...')}
           className="filter-input"
         />
         <select value={filterAssignee} onChange={(e) => setFilterAssignee(e.target.value)} className="filter-select">
-          <option value="">All assignees</option>
-          <option value="__unassigned__">Unassigned</option>
+          <option value="">{t('allAssignees', 'All assignees')}</option>
+          <option value="__unassigned__">{t('unassigned', 'Unassigned')}</option>
           {(() => {
             const names = new Set<string>();
             board?.columns?.forEach(col => col.cards?.forEach(card => card.assignees?.forEach(a => {
@@ -994,7 +996,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                   <span className="label-dot" style={{ background: boardLabels.find(l => l.id === filterLabel)?.color }} />
                   {boardLabels.find(l => l.id === filterLabel)?.name}
                 </>
-              ) : 'All labels'}
+              ) : t('allLabels', 'All labels')}
               <span className="filter-chevron">▾</span>
             </button>
             {labelDropdownOpen && (
@@ -1003,7 +1005,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                   className={`label-filter-option${!filterLabel ? ' selected' : ''}`}
                   onClick={() => { setFilterLabel(''); setLabelDropdownOpen(false); }}
                 >
-                  All labels
+                  {t('allLabels', 'All labels')}
                 </button>
                 {boardLabels.map(l => (
                   <button
@@ -1020,15 +1022,15 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           </div>
         )}
         <select value={filterDue} onChange={(e) => setFilterDue(e.target.value)} className="filter-select">
-          <option value="">All dates</option>
-          <option value="overdue">Overdue</option>
-          <option value="soon">Due soon</option>
-          <option value="none">No date</option>
-          <option value="overdue-subtasks">Overdue subtasks</option>
+          <option value="">{t('allDates', 'All dates')}</option>
+          <option value="overdue">{t('overdue', 'Overdue')}</option>
+          <option value="soon">{t('dueSoon', 'Due soon')}</option>
+          <option value="none">{t('noDate', 'No date')}</option>
+          <option value="overdue-subtasks">{t('overdueSubtasks', 'Overdue subtasks')}</option>
         </select>
         {board?.columns && board.columns.length > 0 && (
           <select value={filterColumn} onChange={(e) => setFilterColumn(e.target.value)} className="filter-select">
-            <option value="">All lists</option>
+            <option value="">{t('allLists', 'All lists')}</option>
             {board.columns.map(col => <option key={col.id} value={col.id}>{col.name}</option>)}
           </select>
         )}
@@ -1041,7 +1043,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                 onChange={(e) => setCustomFieldFilters(prev => ({ ...prev, [field.id]: e.target.value }))}
                 className="filter-select"
               >
-                <option value="">All {field.name}</option>
+                <option value="">{t('allName', 'All {{name}}', { name: field.name })}</option>
                 {field.options?.map(opt => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
@@ -1057,8 +1059,8 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                 className="filter-select"
               >
                 <option value="">{field.name}</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
+                <option value="true">{t('yes', 'Yes')}</option>
+                <option value="false">{t('no', 'No')}</option>
               </select>
             );
           }
@@ -1076,17 +1078,15 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
           }
           return null;
         })}
-        <label className="filter-checkbox-label">
-          <input
+        <label className="filter-checkbox-label"><Trans i18nKey="inputTypecheckboxCheckedhidesubtasksOnchangeeSethidesubtasksetargetcheckedHideSubtasks"><input
             type="checkbox"
             checked={hideSubtasks}
             onChange={(e) => setHideSubtasks(e.target.checked)}
           />
-          Hide subtasks
-        </label>
+          Hide subtasks</Trans></label>
         {hasFilters && (
           <button onClick={() => { setFilterText(''); setFilterAssignee(''); setFilterLabel(''); setFilterDue(''); setFilterColumn(''); setCustomFieldFilters({}); }} className="btn-secondary btn-sm">
-            Clear
+            {t('clear', 'Clear')}
           </button>
         )}
       </div>
@@ -1136,10 +1136,10 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                 <rect x="3" y="3" width="7" height="18" rx="1.5" />
                 <rect x="14" y="3" width="7" height="10" rx="1.5" />
               </svg>
-              <h3>This board is empty</h3>
-              <p>Add your first column to get started</p>
+              <h3>{t('thisBoardIsEmpty', 'This board is empty')}</h3>
+              <p>{t('addYourFirstColumnToGetStarted', 'Add your first column to get started')}</p>
               {isAdmin && (
-                <button className="btn-primary" onClick={() => setShowNewColumn(true)}>+ Add Column</button>
+                <button className="btn-primary" onClick={() => setShowNewColumn(true)}>{t('addColumn', '+ Add Column')}</button>
               )}
             </div>
           </div>
@@ -1178,7 +1178,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                                   <button
                                     className="btn-icon btn-column-kebab"
                                     onClick={(e) => { e.stopPropagation(); setColumnMenuId(columnMenuId === column.id ? null : column.id); }}
-                                    title="Column actions"
+                                    title={t('columnActions', 'Column actions')}
                                   >
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                                   </button>
@@ -1189,9 +1189,9 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                                         setColumnMenuId(null);
                                         setRenameColumnValue(column.name);
                                         setRenamingColumnId(column.id);
-                                      }}>Rename</button>
+                                      }}>{t('rename', 'Rename')}</button>
                                       <div className="kebab-divider" />
-                                      <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); handleDeleteColumn(column.id, column.name); }}>Delete</button>
+                                      <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); handleDeleteColumn(column.id, column.name); }}>{t('delete', 'Delete')}</button>
                                     </div>
                                   )}
                                 </div>
@@ -1213,8 +1213,8 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                                             </div>
                                             {canEdit && (
                                               <div className="archive-actions">
-                                                <button onClick={() => handleRestoreCard(card.id)} className="btn-primary btn-sm">Restore</button>
-                                                <button onClick={() => handleDeleteCard(card.id)} className="btn-danger btn-sm">Delete</button>
+                                                <button onClick={() => handleRestoreCard(card.id)} className="btn-primary btn-sm">{t('restore', 'Restore')}</button>
+                                                <button onClick={() => handleDeleteCard(card.id)} className="btn-danger btn-sm">{t('delete', 'Delete')}</button>
                                               </div>
                                             )}
                                           </div>
@@ -1253,14 +1253,14 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                           {canEdit && !showArchived && (
                             showNewCard === column.id ? (
                               <form onSubmit={(e) => handleCreateCard(e, column.id)} className="new-card-form" ref={newCardFormRef}>
-                                <input type="text" value={newCardTitle} onChange={(e) => setNewCardTitle(e.target.value)} placeholder="Card title..." autoFocus required maxLength={255} />
+                                <input type="text" value={newCardTitle} onChange={(e) => setNewCardTitle(e.target.value)} placeholder={t('cardTitle2', 'Card title...')} autoFocus required maxLength={255} />
                                 <div className="form-actions">
-                                  <button type="submit" className="btn-primary btn-sm">Add</button>
-                                  <button type="button" onClick={() => { setShowNewCard(null); setNewCardTitle(''); }} className="btn-secondary btn-sm">Cancel</button>
+                                  <button type="submit" className="btn-primary btn-sm">{t('add2', 'Add')}</button>
+                                  <button type="button" onClick={() => { setShowNewCard(null); setNewCardTitle(''); }} className="btn-secondary btn-sm">{t('cancel', 'Cancel')}</button>
                                 </div>
                               </form>
                             ) : (
-                              <button onClick={() => setShowNewCard(column.id)} className="btn-add-card">+ Add card</button>
+                              <button onClick={() => setShowNewCard(column.id)} className="btn-add-card">{t('addCard', '+ Add card')}</button>
                             )
                           )}
                         </div>
@@ -1271,7 +1271,7 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
                 {provided.placeholder}
                 {isAdmin && !showArchived && (
                   <button className="add-column-btn" onClick={() => setShowNewColumn(true)}>
-                    + Add Column
+                    {t('addColumn', '+ Add Column')}
                   </button>
                 )}
               </div>
@@ -1307,15 +1307,15 @@ export default function KanbanBoard({ boardId, onBack, userRole, viewMode, onVie
       {showNewColumn && (
         <div className="modal-overlay modal-overlay-centered" onClick={() => setShowNewColumn(false)}>
           <div className="modal modal-centered" onClick={(e) => e.stopPropagation()}>
-            <h2>New Column</h2>
+            <h2>{t('newColumn2', 'New Column')}</h2>
             <form onSubmit={handleCreateColumn}>
               <div className="form-group">
-                <label htmlFor="column-name">Column Name</label>
+                <label htmlFor="column-name">{t('columnName', 'Column Name')}</label>
                 <input type="text" id="column-name" value={newColumnName} onChange={(e) => setNewColumnName(e.target.value)} required autoFocus maxLength={255} />
               </div>
               <div className="modal-actions">
-                <button type="button" onClick={() => setShowNewColumn(false)} className="btn-secondary">Cancel</button>
-                <button type="submit" className="btn-primary">Create</button>
+                <button type="button" onClick={() => setShowNewColumn(false)} className="btn-secondary">{t('cancel', 'Cancel')}</button>
+                <button type="submit" className="btn-primary">{t('create', 'Create')}</button>
               </div>
             </form>
           </div>

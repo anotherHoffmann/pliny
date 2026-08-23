@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
+import { useTranslation } from 'react-i18next'
 
 interface PublicColumn {
   id: string;
@@ -30,6 +31,7 @@ interface PublicBoardProps {
 }
 
 export default function PublicBoard({ token }: PublicBoardProps) {
+  const { t } = useTranslation()
   const [board, setBoard] = useState<PublicBoardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -62,9 +64,9 @@ export default function PublicBoard({ token }: PublicBoardProps) {
   if (error || !board) {
     return (
       <div className="public-board-not-found">
-        <h2>Board not found</h2>
-        <p>This board may have been removed or the link is invalid.</p>
-        <a href="/">Go to Pliny</a>
+        <h2>{t('boardNotFound', 'Board not found')}</h2>
+        <p>{t('thisBoardMayHaveBeenRemovedOrTheLinkIsInvalid', 'This board may have been removed or the link is invalid.')}</p>
+        <a href="/">{t('goToPliny', 'Go to Pliny')}</a>
       </div>
     );
   }
@@ -73,7 +75,7 @@ export default function PublicBoard({ token }: PublicBoardProps) {
     <div className="public-board">
       <div className="public-board-header">
         <h1>{board.name}</h1>
-        <a href="/">View in Pliny</a>
+        <a href="/">{t('viewInPliny', 'View in Pliny')}</a>
       </div>
 
       <div className="public-board-columns">
@@ -101,7 +103,7 @@ export default function PublicBoard({ token }: PublicBoardProps) {
                   )}
                   <div className="public-card-meta">
                     {card.due_date && (
-                      <span>Due: {new Date(card.due_date).toLocaleDateString()}</span>
+                      <span>{t('due', 'Due:')} {new Date(card.due_date).toLocaleDateString()}</span>
                     )}
                     {card.assignees.length > 0 && (
                       <div className="public-card-assignees">

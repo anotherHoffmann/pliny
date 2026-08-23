@@ -3,6 +3,7 @@ import { Droppable, Draggable } from '@hello-pangea/dnd';
 import { Board, Card, ChecklistItem } from '../types';
 import MiniCalStrip from './MiniCalStrip';
 import MobileAgendaView, { formatDateKey as agendaFormatDateKey, MobileAgendaHandle } from './MobileAgendaView';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface CalendarViewProps {
   board: Board;
@@ -122,6 +123,7 @@ function CalendarCardChip({ card, columnName, onClick, isMobile, isAdmin, onOpen
   onChangeDate: (cardId: string, date: string) => void;
   onRemoveDate: (cardId: string) => void;
 }) {
+  const { t } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
@@ -163,16 +165,16 @@ function CalendarCardChip({ card, columnName, onClick, isMobile, isAdmin, onOpen
           {menuOpen && (
             <div className="chip-menu">
               <button onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onOpenInBoard(card.id); }}>
-                Open in Board
+                {t('openInBoard', 'Open in Board')}
               </button>
               {isAdmin && (
                 <>
                   <button onClick={(e) => { e.stopPropagation(); setMenuOpen(false); dateInputRef.current?.showPicker(); }}>
-                    Change Date
+                    {t('changeDate', 'Change Date')}
                   </button>
                   {card.due_date && (
                     <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); setMenuOpen(false); onRemoveDate(card.id); }}>
-                      Remove Date
+                      {t('removeDate', 'Remove Date')}
                     </button>
                   )}
                 </>
@@ -201,6 +203,7 @@ function MobileCalendarCard({ card, columnName, onOpenInBoard, onChangeDate, onR
   onRemoveDate: (cardId: string) => void;
   isAdmin: boolean;
 }) {
+  const { t } = useTranslation()
   const dateRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -211,9 +214,9 @@ function MobileCalendarCard({ card, columnName, onOpenInBoard, onChangeDate, onR
       </div>
       {isAdmin && (
         <div className="mobile-cal-card-actions" onClick={e => e.stopPropagation()}>
-          <button className="mobile-cal-card-btn" onClick={() => dateRef.current?.showPicker()}>Move</button>
+          <button className="mobile-cal-card-btn" onClick={() => dateRef.current?.showPicker()}>{t('move', 'Move')}</button>
           {card.due_date && (
-            <button className="mobile-cal-card-btn mobile-cal-remove" onClick={() => onRemoveDate(card.id)}>Remove</button>
+            <button className="mobile-cal-card-btn mobile-cal-remove" onClick={() => onRemoveDate(card.id)}>{t('remove', 'Remove')}</button>
           )}
           <input ref={dateRef} type="date" className="chip-date-input" value={card.due_date ? card.due_date.split('T')[0] : ''} onChange={e => { if (e.target.value) onChangeDate(card.id, e.target.value); }} />
         </div>
@@ -227,8 +230,9 @@ function CalendarSpanStrip({ card, spanPosition, onClick }: {
   spanPosition: SpanPosition;
   onClick: () => void;
 }) {
+  const { t } = useTranslation()
   const showTitle = spanPosition === 'start' || spanPosition === 'row-start';
-  const posClass = `span-${spanPosition}`;
+  const posClass = t('spanspanposition', 'span-{{spanPosition}}', { spanPosition });
   const labelColor = card.labels?.[0]?.color;
   const style = labelColor ? { '--bar-color': labelColor } as React.CSSProperties : undefined;
 
@@ -242,6 +246,7 @@ function CalendarSpanStrip({ card, spanPosition, onClick }: {
 export { CalendarCardChip, MobileCalendarCard };
 
 export default function CalendarView({ board, onCardClick, filterCard, isAdmin, isMobile, onOpenInBoard, onChangeDate, onRemoveDate }: CalendarViewProps) {
+  const { t } = useTranslation()
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewType, setViewType] = useState<'month' | 'week'>('month');
   const [activeDate, setActiveDate] = useState<Date>(() => new Date());
@@ -356,7 +361,7 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
     const first = days[0];
     const last = days[6];
     const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-    return `${first.toLocaleDateString('en-US', opts)} \u2013 ${last.toLocaleDateString('en-US', opts)}, ${last.getFullYear()}`;
+    return t('valVal2Val3', '{{val}} – {{val2}}, {{val3}}', { val: first.toLocaleDateString('en-US', opts), val2: last.toLocaleDateString('en-US', opts), val3: last.getFullYear() });
   };
 
   const renderMonthView = () => {
@@ -380,7 +385,7 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
           const allItems = [...spans, ...singles];
 
           return (
-            <Droppable key={i} droppableId={`calendar-${dateKey}`} type="CALENDAR">
+            <Droppable key={i} droppableId={t('calendardatekey', 'calendar-{{dateKey}}', { dateKey })} type="CALENDAR">
               {(provided, snapshot) => (
                 <div
                   className={`calendar-day${todayClass}${outsideClass}${snapshot.isDraggingOver ? ' calendar-drag-over' : ''}`}
@@ -456,7 +461,7 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
           const todayClass = isToday(date) ? ' calendar-today' : '';
 
           return (
-            <Droppable key={i} droppableId={`calendar-${dateKey}`} type="CALENDAR">
+            <Droppable key={i} droppableId={t('calendardatekey', 'calendar-{{dateKey}}', { dateKey })} type="CALENDAR">
               {(provided, snapshot) => (
                 <div
                   className={`calendar-day calendar-week-day${todayClass}${snapshot.isDraggingOver ? ' calendar-drag-over' : ''}`}
@@ -547,24 +552,22 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
         <>
           <div className="calendar-nav">
             <div className="calendar-nav-left">
-              <button className="btn-icon" onClick={handlePrev} title="Previous">&larr;</button>
+              <button className="btn-icon" onClick={handlePrev} title="Previous">{t('larr', '&larr;')}</button>
               <h2 className="calendar-nav-title">
                 {viewType === 'month'
-                  ? `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`
+                  ? t('valVal22', '{{val}} {{val2}}', { val: monthNames[currentDate.getMonth()], val2: currentDate.getFullYear() })
                   : formatWeekRange(currentDate)}
               </h2>
-              <button className="btn-icon" onClick={handleNext} title="Next">&rarr;</button>
+              <button className="btn-icon" onClick={handleNext} title={t('next', 'Next')}>{t('rarr', '&rarr;')}</button>
             </div>
             <div className="calendar-nav-right">
               <div className="calendar-view-type">
-                <button className={`btn-sm${viewType === 'month' ? ' btn-primary' : ' btn-secondary'}`} onClick={() => setViewType('month')}>Month</button>
-                <button className={`btn-sm${viewType === 'week' ? ' btn-primary' : ' btn-secondary'}`} onClick={() => setViewType('week')}>Week</button>
+                <button className={`btn-sm${viewType === 'month' ? ' btn-primary' : ' btn-secondary'}`} onClick={() => setViewType('month')}>{t('month', 'Month')}</button>
+                <button className={`btn-sm${viewType === 'week' ? ' btn-primary' : ' btn-secondary'}`} onClick={() => setViewType('week')}>{t('week', 'Week')}</button>
               </div>
-              <button className="btn-secondary btn-sm" onClick={handleToday}>Today</button>
-              <label className="calendar-subtask-toggle">
-                <input type="checkbox" checked={showSubtasks} onChange={e => setShowSubtasks(e.target.checked)} />
-                Subtasks
-              </label>
+              <button className="btn-secondary btn-sm" onClick={handleToday}>{t('today', 'Today')}</button>
+              <label className="calendar-subtask-toggle"><Trans i18nKey="inputTypecheckboxCheckedshowsubtasksOnchangeeSetshowsubtasksetargetcheckedSubtasks"><input type="checkbox" checked={showSubtasks} onChange={e => setShowSubtasks(e.target.checked)} />
+                Subtasks</Trans></label>
             </div>
           </div>
           <Droppable droppableId="unscheduled" type="CALENDAR" direction={unscheduledExpanded ? undefined : 'horizontal'}>
@@ -574,7 +577,7 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
                 ref={provided.innerRef}
                 {...provided.droppableProps}
               >
-                <span className="calendar-unscheduled-label">No date</span>
+                <span className="calendar-unscheduled-label">{t('noDate', 'No date')}</span>
                 <div className="calendar-unscheduled-chips">
                   {unscheduledCards.map(({ card, columnName }, index) => (
                     <Draggable key={card.id} draggableId={card.id} index={index} isDragDisabled={!isAdmin}>
@@ -605,14 +608,14 @@ export default function CalendarView({ board, onCardClick, filterCard, isAdmin, 
                   <span style={{ display: 'none' }}>{provided.placeholder}</span>
                 </div>
                 {unscheduledCards.length === 0 && (
-                  <span className="calendar-unscheduled-empty">No cards without dates</span>
+                  <span className="calendar-unscheduled-empty">{t('noCardsWithoutDates', 'No cards without dates')}</span>
                 )}
                 {unscheduledCards.length > 0 && (
                   <button
                     className={`calendar-unscheduled-toggle${unscheduledExpanded ? ' expanded' : ''}`}
                     onClick={() => setUnscheduledExpanded(!unscheduledExpanded)}
                     title={unscheduledExpanded ? 'Collapse' : 'Show all'}
-                  >&#x2039;</button>
+                  >{t('x2039', '&#x2039;')}</button>
                 )}
               </div>
             )}

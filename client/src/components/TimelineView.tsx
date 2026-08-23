@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Board, Card, Column } from '../types';
 import TimelineBar from './TimelineBar';
 import { api } from '../api';
+import { useTranslation } from 'react-i18next'
 
 interface TimelineViewProps {
   board: Board;
@@ -50,6 +51,7 @@ const BAR_COLORS = [
 ];
 
 export default function TimelineView({ board, filterCard, isAdmin, isMobile, onCardUpdate, onCardClick }: TimelineViewProps) {
+  const { t } = useTranslation()
   const [zoom, setZoom] = useState<ZoomLevel>('week');
   const [groupBy, setGroupBy] = useState<GroupBy>('column');
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
@@ -252,7 +254,7 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
 
   // Grouping
   const groups: GroupData[] = useMemo(() => {
-    if (groupBy === 'none') return [{ label: 'All cards', cards: scheduledCards }];
+    if (groupBy === 'none') return [{ label: t('allCards', 'All cards'), cards: scheduledCards }];
 
     const map = new Map<string, { card: Card; column: Column }[]>();
     const orderKeys: string[] = [];
@@ -269,7 +271,7 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
       switch (groupBy) {
         case 'column': keys = [item.column.name]; break;
         case 'assignee': keys = item.card.assignees?.length ? item.card.assignees.map(a => a.username || a.display_name || 'Unassigned') : ['Unassigned']; break;
-        case 'label': keys = item.card.labels?.length ? item.card.labels.map(l => l.name) : ['No label']; break;
+        case 'label': keys = item.card.labels?.length ? item.card.labels.map(l => l.name) : [t('noLabel', 'No label')]; break;
         default: keys = ['Other'];
       }
       keys.forEach(k => {
@@ -377,10 +379,10 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
         <div className="timeline-nav">
           <div className="timeline-group-selector">
             <select value={groupBy} onChange={e => setGroupBy(e.target.value as GroupBy)}>
-              <option value="column">Status</option>
-              <option value="assignee">Assignee</option>
-              <option value="label">Label</option>
-              <option value="none">None</option>
+              <option value="column">{t('status', 'Status')}</option>
+              <option value="assignee">{t('assignee', 'Assignee')}</option>
+              <option value="label">{t('label', 'Label')}</option>
+              <option value="none">{t('none', 'None')}</option>
             </select>
           </div>
         </div>
@@ -392,12 +394,12 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
                 <span className="timeline-mobile-title">{card.title}</span>
                 <span className="timeline-mobile-dates">
                   {card.start_date && card.due_date
-                    ? `${formatShortDate(card.start_date)} – ${formatShortDate(card.due_date)}`
+                    ? t('valVal2', '{{val}} – {{val2}}', { val: formatShortDate(card.start_date), val2: formatShortDate(card.due_date) })
                     : card.due_date
                     ? formatShortDate(card.due_date)
                     : card.start_date
-                    ? `${formatShortDate(card.start_date)} –`
-                    : 'No dates'}
+                    ? t('val', '{{val}} –', { val: formatShortDate(card.start_date) })
+                    : t('noDates', 'No dates')}
                 </span>
                 <span className="table-status-badge">{column.name}</span>
               </div>
@@ -411,11 +413,11 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
   return (
     <div className="timeline-container">
       <div className="timeline-nav">
-        <button className="btn-icon" onClick={handlePrev} title="Scroll left">
+        <button className="btn-icon" onClick={handlePrev} title={t('scrollLeft', 'Scroll left')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <button className="btn-secondary btn-sm" onClick={handleToday}>Today</button>
-        <button className="btn-icon" onClick={handleNext} title="Scroll right">
+        <button className="btn-secondary btn-sm" onClick={handleToday}>{t('today', 'Today')}</button>
+        <button className="btn-icon" onClick={handleNext} title={t('scrollRight', 'Scroll right')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
         </button>
         <h2 className="timeline-nav-title">{navTitle}</h2>
@@ -427,10 +429,10 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
         </div>
         <div className="timeline-group-selector">
           <select value={groupBy} onChange={e => setGroupBy(e.target.value as GroupBy)}>
-            <option value="column">Status</option>
-            <option value="assignee">Assignee</option>
-            <option value="label">Label</option>
-            <option value="none">None</option>
+            <option value="column">{t('status', 'Status')}</option>
+            <option value="assignee">{t('assignee', 'Assignee')}</option>
+            <option value="label">{t('label', 'Label')}</option>
+            <option value="none">{t('none', 'None')}</option>
           </select>
         </div>
       </div>
@@ -447,11 +449,11 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
         ref={unscheduledRef}
       >
         <div className="timeline-unscheduled-header">
-          <span className="timeline-unscheduled-label">Unscheduled</span>
+          <span className="timeline-unscheduled-label">{t('unscheduled', 'Unscheduled')}</span>
           {unscheduledCards.length > 0 && <span className="swimlane-count">{unscheduledCards.length}</span>}
           {draggingScheduledCard && (
             <span className="timeline-unscheduled-drop-hint">
-              {isHoveringUnscheduled ? 'Release to unschedule' : 'Drop here to unschedule'}
+              {isHoveringUnscheduled ? t('releaseToUnschedule', 'Release to unschedule') : t('dropHereToUnschedule', 'Drop here to unschedule')}
             </span>
           )}
         </div>
@@ -465,7 +467,7 @@ export default function TimelineView({ board, filterCard, isAdmin, isMobile, onC
               onDragStart={e => handleChipDragStart(e, { card, column })}
               onDragEnd={handleChipDragEnd}
               style={{ '--chip-color': columnColorMap.get(column.name) || BAR_COLORS[0] } as React.CSSProperties}
-              title={isAdmin ? `${card.title} — drag onto timeline to schedule` : card.title}
+              title={isAdmin ? t('titleDragOntoTimelineToSchedule', '{{title}} — drag onto timeline to schedule', { title: card.title }) : card.title}
             >
               <span className="timeline-unscheduled-dot" />
               <span className="timeline-unscheduled-chip-title">{card.title}</span>

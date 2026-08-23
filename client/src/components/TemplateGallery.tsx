@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { BoardTemplate, Board } from '../types';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useTranslation } from 'react-i18next'
 
 export default function TemplateGallery() {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [templates, setTemplates] = useState<BoardTemplate[]>([]);
   const [boards, setBoards] = useState<Board[]>([]);
@@ -78,7 +80,7 @@ export default function TemplateGallery() {
   };
 
   const handleDeleteTemplate = async (tpl: BoardTemplate) => {
-    if (!await confirm(`Delete template "${tpl.name}"? This cannot be undone.`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('deleteTemplateNameThisCannotBeUndone', 'Delete template "{{name}}"? This cannot be undone.', { name: tpl.name }), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteTemplate(tpl.id);
       loadTemplates();
@@ -94,14 +96,14 @@ export default function TemplateGallery() {
   return (
     <div className="template-gallery">
       <div className="panel-header">
-        <h2>Templates</h2>
+        <h2>{t('templates', 'Templates')}</h2>
         <button onClick={() => { setShowSaveModal(true); setError(''); }} className="btn-primary btn-sm">
-          + Save Board as Template
+          {t('saveBoardAsTemplate', '+ Save Board as Template')}
         </button>
       </div>
 
       {templates.length === 0 ? (
-        <div className="empty-state"><p>No templates yet.</p></div>
+        <div className="empty-state"><p>{t('noTemplatesYet', 'No templates yet.')}</p></div>
       ) : (
         <div className="templates-grid">
           {templates.map(tpl => (
@@ -119,25 +121,23 @@ export default function TemplateGallery() {
               <div className="template-card-body">
                 <div className="template-card-header">
                   <h3>{tpl.name}</h3>
-                  {tpl.is_builtin && <span className="template-badge">Built-in</span>}
+                  {tpl.is_builtin && <span className="template-badge">{t('builtin', 'Built-in')}</span>}
                 </div>
                 {tpl.description && <p className="template-desc">{tpl.description}</p>}
-                <div className="template-meta">
-                  {tpl.column_count} columns · {tpl.card_count} cards
-                </div>
+                <div className="template-meta">{t('column_countColumnsCard_countCards', '{{column_count}} columns · {{card_count}} cards', { column_count: tpl.column_count, card_count: tpl.card_count })}</div>
                 <div className="template-actions">
                   <button
                     className="btn-primary btn-sm"
                     onClick={() => { setUsingTemplate(tpl); setNewBoardName(''); setNewBoardDesc(''); setError(''); }}
                   >
-                    Use Template
+                    {t('useTemplate', 'Use Template')}
                   </button>
                   {!tpl.is_builtin && (
                     <button
                       className="btn-danger btn-sm"
                       onClick={() => handleDeleteTemplate(tpl)}
                     >
-                      Delete
+                      {t('delete', 'Delete')}
                     </button>
                   )}
                 </div>
@@ -151,10 +151,10 @@ export default function TemplateGallery() {
       {usingTemplate && (
         <div className="modal-overlay" onClick={() => setUsingTemplate(null)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>Create Board from "{usingTemplate.name}"</h3>
+            <h3>{t('createBoardFromName', 'Create Board from "{{name}}"', { name: usingTemplate.name })}</h3>
             <form onSubmit={handleUseTemplate}>
               <div className="form-group">
-                <label htmlFor="tpl-board-name">Board Name</label>
+                <label htmlFor="tpl-board-name">{t('boardName', 'Board Name')}</label>
                 <input
                   id="tpl-board-name"
                   type="text"
@@ -166,7 +166,7 @@ export default function TemplateGallery() {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="tpl-board-desc">Description (optional)</label>
+                <label htmlFor="tpl-board-desc">{t('descriptionOptional', 'Description (optional)')}</label>
                 <textarea
                   id="tpl-board-desc"
                   value={newBoardDesc}
@@ -177,8 +177,8 @@ export default function TemplateGallery() {
               </div>
               {error && <div className="error">{error}</div>}
               <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setUsingTemplate(null)}>Cancel</button>
-                <button type="submit" className="btn-primary">Create Board</button>
+                <button type="button" className="btn-secondary" onClick={() => setUsingTemplate(null)}>{t('cancel', 'Cancel')}</button>
+                <button type="submit" className="btn-primary">{t('createBoard', 'Create Board')}</button>
               </div>
             </form>
           </div>
@@ -189,10 +189,10 @@ export default function TemplateGallery() {
       {showSaveModal && (
         <div className="modal-overlay" onClick={() => setShowSaveModal(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>Save Board as Template</h3>
+            <h3>{t('saveBoardAsTemplate2', 'Save Board as Template')}</h3>
             <form onSubmit={handleSaveAsTemplate}>
               <div className="form-group">
-                <label htmlFor="save-board-select">Board</label>
+                <label htmlFor="save-board-select">{t('board', 'Board')}</label>
                 <select
                   id="save-board-select"
                   value={saveBoardId}
@@ -205,14 +205,14 @@ export default function TemplateGallery() {
                   }}
                   required
                 >
-                  <option value="">Select a board...</option>
+                  <option value="">{t('selectABoard', 'Select a board...')}</option>
                   {boards.map(b => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
               </div>
               <div className="form-group">
-                <label htmlFor="save-tpl-name">Template Name</label>
+                <label htmlFor="save-tpl-name">{t('templateName', 'Template Name')}</label>
                 <input
                   id="save-tpl-name"
                   type="text"
@@ -223,7 +223,7 @@ export default function TemplateGallery() {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="save-tpl-desc">Description (optional)</label>
+                <label htmlFor="save-tpl-desc">{t('descriptionOptional', 'Description (optional)')}</label>
                 <textarea
                   id="save-tpl-desc"
                   value={saveTemplateDesc}
@@ -234,8 +234,8 @@ export default function TemplateGallery() {
               </div>
               {error && <div className="error">{error}</div>}
               <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setShowSaveModal(false)}>Cancel</button>
-                <button type="submit" className="btn-primary">Save Template</button>
+                <button type="button" className="btn-secondary" onClick={() => setShowSaveModal(false)}>{t('cancel', 'Cancel')}</button>
+                <button type="submit" className="btn-primary">{t('saveTemplate', 'Save Template')}</button>
               </div>
             </form>
           </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface DashboardFilter {
   assignee?: string;
@@ -43,6 +44,7 @@ function aggregateWeekly(data: { date: string; created: number; completed: numbe
 }
 
 function BarChart({ title, data, onBarClick }: { title: string; data: { label: string; value: number; color?: string; key?: string }[]; onBarClick?: (key: string) => void }) {
+  const { t } = useTranslation()
   const max = Math.max(...data.map(d => d.value), 1);
 
   return (
@@ -69,7 +71,7 @@ function BarChart({ title, data, onBarClick }: { title: string; data: { label: s
           </div>
         ))}
         {data.length === 0 && (
-          <div className="chart-empty">No data</div>
+          <div className="chart-empty">{t('noData', 'No data')}</div>
         )}
       </div>
     </div>
@@ -77,6 +79,7 @@ function BarChart({ title, data, onBarClick }: { title: string; data: { label: s
 }
 
 function OverTimeChart({ title, data }: { title: string; data: { date: string; created: number; completed: number }[] }) {
+  const { t } = useTranslation()
   const aggregated = data.length > 30 ? aggregateWeekly(data) : data;
   const max = Math.max(...aggregated.flatMap(d => [d.created, d.completed]), 1);
 
@@ -84,12 +87,12 @@ function OverTimeChart({ title, data }: { title: string; data: { date: string; c
     <div className="dashboard-chart">
       <h3 className="chart-title">{title}</h3>
       <div className="chart-legend">
-        <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--primary)' }} /> Created</span>
-        <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--success)' }} /> Completed</span>
+        <span className="legend-item"><Trans i18nKey="spanClassnamelegenddotStyleBackgroundVarprimaryCreated"><span className="legend-dot" style={{ background: 'var(--primary)' }} /> Created</Trans></span>
+        <span className="legend-item"><Trans i18nKey="spanClassnamelegenddotStyleBackgroundVarsuccessCompleted"><span className="legend-dot" style={{ background: 'var(--success)' }} /> Completed</Trans></span>
       </div>
       <div className="overtime-chart">
         {aggregated.map((item, i) => (
-          <div key={i} className="overtime-bar-group" title={`${formatShortDate(item.date)}: ${item.created} created, ${item.completed} completed`}>
+          <div key={i} className="overtime-bar-group" title={t('valCreatedCreatedCompletedCompleted', '{{val}}: {{created}} created, {{completed}} completed', { val: formatShortDate(item.date), created: item.created, completed: item.completed })}>
             <div className="overtime-bars">
               <div className="overtime-bar created" style={{ height: `${(item.created / max) * 100}%` }} />
               <div className="overtime-bar completed" style={{ height: `${(item.completed / max) * 100}%` }} />
@@ -98,7 +101,7 @@ function OverTimeChart({ title, data }: { title: string; data: { date: string; c
           </div>
         ))}
         {aggregated.length === 0 && (
-          <div className="chart-empty">No data</div>
+          <div className="chart-empty">{t('noData', 'No data')}</div>
         )}
       </div>
     </div>
@@ -106,6 +109,7 @@ function OverTimeChart({ title, data }: { title: string; data: { date: string; c
 }
 
 export default function DashboardView({ boardId, refreshKey, onFilterNavigate }: DashboardViewProps) {
+  const { t } = useTranslation()
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,7 +125,7 @@ export default function DashboardView({ boardId, refreshKey, onFilterNavigate }:
   return (
     <div className="dashboard-view">
       <div className="dashboard-header">
-        <h2 className="dashboard-title">Dashboard</h2>
+        <h2 className="dashboard-title">{t('dashboard', 'Dashboard')}</h2>
         <div className="dashboard-range-toggle">
           {[7, 30, 90, 0].map(d => (
             <button
@@ -129,14 +133,14 @@ export default function DashboardView({ boardId, refreshKey, onFilterNavigate }:
               className={`btn-sm${days === d ? ' btn-primary' : ' btn-secondary'}`}
               onClick={() => setDays(d)}
             >
-              {d === 0 ? 'All' : `${d}d`}
+              {t('countd', { defaultValue_zero: 'All', defaultValue_other: '{{count}}d', count: d })}
             </button>
           ))}
         </div>
       </div>
 
       {loading ? (
-        <div className="dashboard-loading">Loading analytics...</div>
+        <div className="dashboard-loading">{t('loadingAnalytics', 'Loading analytics...')}</div>
       ) : data ? (
         <>
           <div className="stat-cards">
@@ -145,50 +149,50 @@ export default function DashboardView({ boardId, refreshKey, onFilterNavigate }:
               onClick={() => onFilterNavigate?.({})}
             >
               <div className="stat-number">{data.summary.total_cards}</div>
-              <div className="stat-label">Total Cards</div>
+              <div className="stat-label">{t('totalCards', 'Total Cards')}</div>
             </div>
             <div
               className={`stat-card stat-card-success${onFilterNavigate ? ' stat-card-clickable' : ''}`}
               onClick={() => onFilterNavigate?.({})}
             >
               <div className="stat-number">{data.summary.completed_cards}</div>
-              <div className="stat-label">Completed</div>
+              <div className="stat-label">{t('completed', 'Completed')}</div>
             </div>
             <div
               className={`stat-card${data.summary.overdue_cards > 0 ? ' stat-card-danger' : ''}${onFilterNavigate ? ' stat-card-clickable' : ''}`}
               onClick={() => onFilterNavigate?.({ due: 'overdue' })}
             >
               <div className="stat-number">{data.summary.overdue_cards}</div>
-              <div className="stat-label">Overdue</div>
+              <div className="stat-label">{t('overdue', 'Overdue')}</div>
             </div>
             <div className="stat-card">
-              <div className="stat-number">{data.summary.avg_cycle_time_days}d</div>
-              <div className="stat-label">Avg Cycle Time</div>
+              <div className="stat-number">{t('avg_cycle_time_daysd', '{{avg_cycle_time_days}}d', { avg_cycle_time_days: data.summary.avg_cycle_time_days })}</div>
+              <div className="stat-label">{t('avgCycleTime', 'Avg Cycle Time')}</div>
             </div>
           </div>
 
           <div className="chart-row">
             <BarChart
-              title="Cards by Status"
+              title={t('cardsByStatus', 'Cards by Status')}
               data={data.cards_by_column.map(c => ({ label: c.column_name, value: c.count, key: c.column_id }))}
               onBarClick={onFilterNavigate ? () => onFilterNavigate({}) : undefined}
             />
             <BarChart
-              title="Cards by Assignee"
+              title={t('cardsByAssignee', 'Cards by Assignee')}
               data={data.cards_by_assignee.map(a => ({ label: a.assignee, value: a.total, key: a.assignee === 'Unassigned' ? '__unassigned__' : a.assignee }))}
               onBarClick={onFilterNavigate ? (key) => onFilterNavigate({ assignee: key }) : undefined}
             />
           </div>
 
           <div className="chart-row">
-            <OverTimeChart title="Created vs Completed" data={data.cards_over_time} />
+            <OverTimeChart title={t('createdVsCompleted', 'Created vs Completed')} data={data.cards_over_time} />
             <div className="chart-stack">
               <BarChart
-                title="Cards by Label"
+                title={t('cardsByLabel', 'Cards by Label')}
                 data={data.cards_by_label.map(l => ({ label: l.label_name, value: l.count, color: l.label_color, key: l.label_id }))}
                 onBarClick={onFilterNavigate ? (key) => onFilterNavigate({ label: key }) : undefined}
               />
-              <BarChart title="Cycle Time Distribution" data={data.cycle_time_distribution.map(c => ({ label: c.range, value: c.count }))} />
+              <BarChart title={t('cycleTimeDistribution', 'Cycle Time Distribution')} data={data.cycle_time_distribution.map(c => ({ label: c.range, value: c.count }))} />
             </div>
           </div>
         </>

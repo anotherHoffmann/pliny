@@ -3,6 +3,7 @@ import { api } from '../api';
 import { User } from '../types';
 import { useConfirm } from '../contexts/ConfirmContext';
 import AppBar from './AppBar';
+import { useTranslation } from 'react-i18next'
 
 interface UserManagementProps {
   currentUser: User;
@@ -11,6 +12,7 @@ interface UserManagementProps {
 }
 
 export default function UserManagement({ currentUser, subRoute, onNavigate }: UserManagementProps) {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -97,7 +99,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
   };
 
   const handleDelete = async (user: User) => {
-    if (!await confirm(`Delete user "${user.username}"? This cannot be undone.`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('deleteUserUsernameThisCannotBeUndone', 'Delete user "{{username}}"? This cannot be undone.', { username: user.username }), { confirmLabel: 'Delete' })) return;
 
     try {
       await api.deleteUser(user.id);
@@ -116,7 +118,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
     return (
       <>
         <div className="form-group">
-          <label htmlFor={`${mode}-username`}>Username</label>
+          <label htmlFor={`${mode}-username`}>{t('username', 'Username')}</label>
           <input
             type="text"
             id={`${mode}-username`}
@@ -128,7 +130,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
         </div>
         <div className="form-group">
           <label htmlFor={`${mode}-password`}>
-            {mode === 'edit' ? 'New Password (leave blank to keep current)' : 'Password'}
+            {mode === 'edit' ? t('newPasswordLeaveBlankToKeepCurrent', 'New Password (leave blank to keep current)') : 'Password'}
           </label>
           <div className="password-input-wrapper">
             <input
@@ -156,12 +158,12 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
             onChange={(e) => setFormData({ ...formData, role: e.target.value as 'GUEST' | 'MEMBER' | 'ADMIN' })}
             disabled={mode === 'edit' && editingUser?.id === currentUser.id}
           >
-            <option value="GUEST">GUEST - View only</option>
-            <option value="MEMBER">MEMBER - Can create boards</option>
-            <option value="ADMIN">ADMIN - Full access</option>
+            <option value="GUEST">{t('guestViewOnly', 'GUEST - View only')}</option>
+            <option value="MEMBER">{t('memberCanCreateBoards', 'MEMBER - Can create boards')}</option>
+            <option value="ADMIN">{t('adminFullAccess', 'ADMIN - Full access')}</option>
           </select>
           {mode === 'edit' && editingUser?.id === currentUser.id && (
-            <small className="form-hint">Cannot change your own role</small>
+            <small className="form-hint">{t('cannotChangeYourOwnRole', 'Cannot change your own role')}</small>
           )}
         </div>
         {error && <div className="error">{error}</div>}
@@ -171,7 +173,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
 
   const renderFormPage = () => {
     const isCreate = subRoute === 'new';
-    const title = isCreate ? 'New User' : `Edit ${editingUser?.username}`;
+    const title = isCreate ? 'New User' : t('editVal', 'Edit {{val}}', { val: editingUser?.username });
     const onSubmit = isCreate ? handleCreate : handleUpdate;
     const submitLabel = isCreate ? 'Create' : 'Save';
 
@@ -207,16 +209,16 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
   return (
     <div className="user-management-panel">
       <div className="panel-header">
-        <h2>Members</h2>
-        <button onClick={() => onNavigate('new')} className="btn-primary btn-sm">+ New User</button>
+        <h2>{t('members', 'Members')}</h2>
+        <button onClick={() => onNavigate('new')} className="btn-primary btn-sm">{t('newUser', '+ New User')}</button>
       </div>
       <div className="users-table-container">
         <table className="users-table">
           <thead>
             <tr>
-              <th>Username</th>
+              <th>{t('username', 'Username')}</th>
               <th>Role</th>
-              <th>Created</th>
+              <th>{t('created', 'Created')}</th>
               <th></th>
             </tr>
           </thead>
@@ -242,7 +244,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
                       <button
                         className="btn-kebab"
                         onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === user.id ? null : user.id); }}
-                        title="User actions"
+                        title={t('userActions', 'User actions')}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                           <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
@@ -250,7 +252,7 @@ export default function UserManagement({ currentUser, subRoute, onNavigate }: Us
                       </button>
                       {openMenuId === user.id && (
                         <div className="kebab-dropdown">
-                          <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); handleDelete(user); }}>Delete</button>
+                          <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); handleDelete(user); }}>{t('delete', 'Delete')}</button>
                         </div>
                       )}
                     </div>

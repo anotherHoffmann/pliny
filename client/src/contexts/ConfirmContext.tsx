@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmOptions {
   confirmLabel?: string;
@@ -15,6 +16,7 @@ interface PendingConfirm {
 }
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation()
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   const pendingRef = useRef<PendingConfirm | null>(null);
 
@@ -45,7 +47,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <p style={{ margin: '0 0 1.5rem', fontSize: '1rem' }}>{pending.message}</p>
             <div className="modal-actions">
               <button className="btn-secondary" onClick={() => handleResponse(false)}>
-                Cancel
+                {t('cancel', 'Cancel')}
               </button>
               <button className="btn-danger" onClick={() => handleResponse(true)} autoFocus>
                 {pending.confirmLabel}

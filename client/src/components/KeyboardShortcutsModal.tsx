@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Shortcut, getShortcutsByGroup } from '../hooks/useKeyboardShortcuts';
+import { useTranslation } from 'react-i18next'
 
 interface KeyboardShortcutsModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ function formatKey(key: string): string[] {
 }
 
 export default function KeyboardShortcutsModal({ isOpen, onClose, shortcuts }: KeyboardShortcutsModalProps) {
+  const { t } = useTranslation()
   if (!isOpen) return null;
 
   const groups = getShortcutsByGroup(shortcuts);
@@ -28,13 +30,13 @@ export default function KeyboardShortcutsModal({ isOpen, onClose, shortcuts }: K
         className="shortcuts-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Keyboard Shortcuts"
+        aria-label={t('keyboardShortcuts', 'Keyboard Shortcuts')}
         onClick={e => e.stopPropagation()}
       >
         <div className="shortcuts-modal-header">
-          <h2>Keyboard Shortcuts</h2>
-          <button onClick={onClose} className="shortcuts-modal-close" aria-label="Close">
-            <kbd>Esc</kbd>
+          <h2>{t('keyboardShortcuts', 'Keyboard Shortcuts')}</h2>
+          <button onClick={onClose} className="shortcuts-modal-close" aria-label={t('close', 'Close')}>
+            <kbd>{t('esc', 'Esc')}</kbd>
           </button>
         </div>
         <div className="shortcuts-modal-body">
@@ -46,7 +48,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose, shortcuts }: K
                   <li key={sc.key + sc.description} className="shortcuts-item">
                     <div className="shortcuts-keys">
                       {sc.meta && <kbd>{navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}</kbd>}
-                      {sc.shift && <kbd>Shift</kbd>}
+                      {sc.shift && <kbd>{t('shift', 'Shift')}</kbd>}
                       {formatKey(sc.key).map((k, i) => (
                         <span key={i}>
                           {sc.key.includes(' ') && i > 0 && <span className="shortcuts-then">then</span>}

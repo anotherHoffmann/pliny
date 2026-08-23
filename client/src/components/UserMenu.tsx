@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useContext } from 'react';
 import { User } from '../types';
 import AppBarContext from '../contexts/AppBarContext';
+import { useTranslation } from 'react-i18next'
 
 interface UserMenuProps {
   user: User;
@@ -10,6 +11,7 @@ interface UserMenuProps {
 }
 
 export default function UserMenu({ user, theme, onToggleTheme, onLogout }: UserMenuProps) {
+  const { t } = useTranslation()
   const appBarCtx = useContext(AppBarContext);
   const onGoToProfile = appBarCtx?.onGoToProfile;
   const onOpenDevConsole = appBarCtx?.onOpenDevConsole;
@@ -34,7 +36,7 @@ export default function UserMenu({ user, theme, onToggleTheme, onLogout }: UserM
       <button
         className="user-menu-trigger"
         onClick={() => setOpen(!open)}
-        aria-label="User menu"
+        aria-label={t('userMenu', 'User menu')}
       >
         {user.avatar_url ? (
           <img src={user.avatar_url} alt={user.display_name || user.username} className="user-avatar user-avatar-img" />
@@ -65,14 +67,14 @@ export default function UserMenu({ user, theme, onToggleTheme, onLogout }: UserM
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
               <circle cx="12" cy="7" r="4"/>
             </svg>
-            Profile
+            {t('profile', 'Profile')}
           </button>
           {user.role === 'ADMIN' && (
             <button onClick={() => { onOpenDevConsole?.(); setOpen(false); }} className="user-menu-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
               </svg>
-              API Console
+              {t('apiConsole', 'API Console')}
             </button>
           )}
           <button onClick={() => { onLogout(); setOpen(false); }} className="user-menu-item user-menu-logout">
@@ -81,7 +83,7 @@ export default function UserMenu({ user, theme, onToggleTheme, onLogout }: UserM
               <polyline points="16 17 21 12 16 7"/>
               <line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
-            Log out
+            {t('logOut', 'Log out')}
           </button>
         </div>
       )}

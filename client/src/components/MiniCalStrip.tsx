@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next'
 
 interface MiniCalStripProps {
   currentDate: Date;
@@ -57,6 +58,7 @@ const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 
 export default function MiniCalStrip({ currentDate, activeDate, onSelectDate, onPrev, onNext, onToday, cardDateSet }: MiniCalStripProps) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false);
 
   const weekDays = useMemo(() => getWeekDays(activeDate), [activeDate]);
@@ -97,10 +99,10 @@ export default function MiniCalStrip({ currentDate, activeDate, onSelectDate, on
         <h2 className="mini-cal-title">
           {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
         </h2>
-        <button className="cal-nav-arrow" onClick={onNext} aria-label="Next">
+        <button className="cal-nav-arrow" onClick={onNext} aria-label={t('next', 'Next')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
-        <button className="cal-today-btn" onClick={onToday}>Today</button>
+        <button className="cal-today-btn" onClick={onToday}>{t('today', 'Today')}</button>
       </div>
 
       {expanded ? (

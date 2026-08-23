@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { SearchResult } from '../types';
+import { useTranslation } from 'react-i18next'
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
@@ -65,6 +66,7 @@ function highlightMatch(text: string, query: string): React.ReactNode {
 }
 
 export default function GlobalSearchModal({ isOpen, onClose, onNavigate }: GlobalSearchModalProps) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -200,7 +202,7 @@ export default function GlobalSearchModal({ isOpen, onClose, onNavigate }: Globa
 
   return createPortal(
     <div className="search-modal-backdrop" onClick={onClose}>
-      <div className="search-modal" role="dialog" aria-modal="true" aria-label="Search" onClick={e => e.stopPropagation()} onKeyDown={handleKeyDown}>
+      <div className="search-modal" role="dialog" aria-modal="true" aria-label={t('search', 'Search')} onClick={e => e.stopPropagation()} onKeyDown={handleKeyDown}>
         <div className="search-modal-header">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -212,8 +214,8 @@ export default function GlobalSearchModal({ isOpen, onClose, onNavigate }: Globa
             role="combobox"
             aria-expanded={results.length > 0}
             aria-controls="search-results-list"
-            aria-activedescendant={results.length > 0 ? `search-result-${selectedIndex}` : undefined}
-            placeholder="Search cards, comments, checklists..."
+            aria-activedescendant={results.length > 0 ? t('searchresultselectedindex', 'search-result-{{selectedIndex}}', { selectedIndex }) : undefined}
+            placeholder={t('searchCardsCommentsChecklists', 'Search cards, comments, checklists...')}
             value={query}
             onChange={e => setQuery(e.target.value)}
           />
@@ -228,7 +230,7 @@ export default function GlobalSearchModal({ isOpen, onClose, onNavigate }: Globa
 
           {showRecent && (
             <>
-              <div className="search-recent-header">Recent searches</div>
+              <div className="search-recent-header">{t('recentSearches', 'Recent searches')}</div>
               <ul className="search-modal-results">
                 {recentSearches.map((recent, i) => (
                   <li
@@ -249,7 +251,7 @@ export default function GlobalSearchModal({ isOpen, onClose, onNavigate }: Globa
           )}
 
           {showNoResults && (
-            <div className="search-empty">No results found</div>
+            <div className="search-empty">{t('noResultsFound', 'No results found')}</div>
           )}
 
           {!loading && results.length > 0 && (

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Card, Column, Label, BoardMember, CardAssignee } from '../types';
 import { api } from '../api';
+import { useTranslation } from 'react-i18next'
 
 interface TableCellProps {
   card: Card;
@@ -137,6 +138,7 @@ function AssigneesCell({ card, isAdmin, onUpdate, boardMembers }: {
   card: Card; isAdmin: boolean; onUpdate: () => void;
   boardMembers: BoardMember[];
 }) {
+  const { t } = useTranslation()
   const [showDropdown, setShowDropdown] = useState(false);
   const [filter, setFilter] = useState('');
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -192,7 +194,7 @@ function AssigneesCell({ card, isAdmin, onUpdate, boardMembers }: {
               className="table-assignee-filter"
               value={filter}
               onChange={e => setFilter(e.target.value)}
-              placeholder="Filter members..."
+              placeholder={t('filterMembers', 'Filter members...')}
               onKeyDown={e => { if (e.key === 'Escape') { setShowDropdown(false); setFilter(''); } }}
             />
             {filteredMembers.map(member => (
@@ -202,7 +204,7 @@ function AssigneesCell({ card, isAdmin, onUpdate, boardMembers }: {
               </button>
             ))}
             {filteredMembers.length === 0 && (
-              <div className="table-assignee-empty">No matches</div>
+              <div className="table-assignee-empty">{t('noMatches', 'No matches')}</div>
             )}
           </div>
         )}

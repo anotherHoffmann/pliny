@@ -5,6 +5,7 @@ import { useConfirm } from '../contexts/ConfirmContext';
 import AppBar from './AppBar';
 import TrelloImportModal from './TrelloImportModal';
 import CSVBoardImportModal from './CSVBoardImportModal';
+import { useTranslation } from 'react-i18next'
 
 type SortOption = 'recent' | 'name' | 'created';
 
@@ -15,6 +16,7 @@ interface BoardListProps {
 }
 
 export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardListProps) {
+  const { t } = useTranslation()
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -108,7 +110,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
 
   const handleArchiveBoard = async (board: Board) => {
     setOpenMenuId(null);
-    if (!await confirm(`Archive board "${board.name}"? It can be restored later.`, { confirmLabel: 'Archive' })) return;
+    if (!await confirm(t('archiveBoardNameItCanBeRestoredLater', 'Archive board "{{name}}"? It can be restored later.', { name: board.name }), { confirmLabel: 'Archive' })) return;
     try {
       await api.updateBoard(board.id, { archived: true });
       loadBoards();
@@ -128,7 +130,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
 
   const handleDeleteBoard = async (board: Board) => {
     setOpenMenuId(null);
-    if (!await confirm(`Permanently delete board "${board.name}" and all its data? This cannot be undone.`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('permanentlyDeleteBoardNameAndAllItsDataThisCannotBeUndone', 'Permanently delete board "{{name}}" and all its data? This cannot be undone.', { name: board.name }), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteBoard(board.id);
       loadBoards();
@@ -217,7 +219,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
             <button
               className="btn-kebab"
               onClick={(e) => { e.stopPropagation(); setOpenMenuId(openMenuId === board.id ? null : board.id); }}
-              title="Board actions"
+              title={t('boardActions', 'Board actions')}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
             </button>
@@ -229,11 +231,11 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                   setEditBoardName(board.name);
                   setEditBoardDesc(board.description || '');
                   setEditingBoard(board);
-                }}>Edit Board</button>
-                <button onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); handleSaveAsTemplate(board); }}>Save as Template</button>
-                <button onClick={(e) => { e.stopPropagation(); handleArchiveBoard(board); }}>Archive</button>
+                }}>{t('editBoard', 'Edit Board')}</button>
+                <button onClick={(e) => { e.stopPropagation(); setOpenMenuId(null); handleSaveAsTemplate(board); }}>{t('saveAsTemplate', 'Save as Template')}</button>
+                <button onClick={(e) => { e.stopPropagation(); handleArchiveBoard(board); }}>{t('archive', 'Archive')}</button>
                 <div className="kebab-divider" />
-                <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); handleDeleteBoard(board); }}>Delete</button>
+                <button className="kebab-danger" onClick={(e) => { e.stopPropagation(); handleDeleteBoard(board); }}>{t('delete', 'Delete')}</button>
               </div>
             )}
           </div>
@@ -242,7 +244,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
       <h3>{board.name}</h3>
       {board.description && <p>{board.description}</p>}
       <div className="board-meta">
-        Created {new Date(board.created_at).toLocaleDateString()}
+        {t('created', 'Created')} {new Date(board.created_at).toLocaleDateString()}
       </div>
     </div>
   );
@@ -260,14 +262,14 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              <span className="btn-label">Admin</span>
+              <span className="btn-label">{t('admin', 'Admin')}</span>
             </button>
             <div className="import-dropdown desktop-only" ref={importMenuRef}>
               <button
                 onClick={() => setShowImportMenu(!showImportMenu)}
                 className="btn-secondary btn-sm"
               >
-                Import
+                {t('import', 'Import')}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '4px' }}>
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
@@ -275,10 +277,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               {showImportMenu && (
                 <div className="import-dropdown-menu">
                   <button onClick={() => { setShowImportMenu(false); setShowTrelloImport(true); }}>
-                    Import from Trello
+                    {t('importFromTrello', 'Import from Trello')}
                   </button>
                   <button onClick={() => { setShowImportMenu(false); setShowCSVBoardImport(true); }}>
-                    Import from CSV
+                    {t('importFromCsv', 'Import from CSV')}
                   </button>
                 </div>
               )}
@@ -287,7 +289,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               <svg className="btn-new-board-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
-              <span className="btn-label">New Board</span>
+              <span className="btn-label">{t('newBoard', 'New Board')}</span>
             </button>
           </>
         )}
@@ -296,15 +298,15 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
       {activeBoards.length === 0 && archivedBoards.length === 0 ? (
         <div className="boards-grid">
           <div className="empty-state">
-            <p>No boards yet.</p>
-            {isAdmin && <p>Create your first board to get started!</p>}
-            {!isAdmin && <p>Ask an admin to add you to a board.</p>}
+            <p>{t('noBoardsYet', 'No boards yet.')}</p>
+            {isAdmin && <p>{t('createYourFirstBoardToGetStarted', 'Create your first board to get started!')}</p>}
+            {!isAdmin && <p>{t('askAnAdminToAddYouToABoard', 'Ask an admin to add you to a board.')}</p>}
           </div>
         </div>
       ) : activeBoards.length === 0 ? (
         <div className="boards-grid">
           <div className="empty-state">
-            <p>No active boards.</p>
+            <p>{t('noActiveBoards', 'No active boards.')}</p>
           </div>
         </div>
       ) : (
@@ -315,7 +317,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               <button
                 className={`boards-sort-tab${sortBy === 'recent' ? ' active' : ''}`}
                 onClick={() => handleSortChange('recent')}
-              >Recent</button>
+              >{t('recent', 'Recent')}</button>
               <button
                 className={`boards-sort-tab${sortBy === 'name' ? ' active' : ''}`}
                 onClick={() => handleSortChange('name')}
@@ -323,16 +325,16 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               <button
                 className={`boards-sort-tab${sortBy === 'created' ? ' active' : ''}`}
                 onClick={() => handleSortChange('created')}
-              >Created</button>
+              >{t('created', 'Created')}</button>
             </div>
             <select
               className="boards-sort-select"
               value={sortBy}
               onChange={(e) => handleSortChange(e.target.value as SortOption)}
             >
-              <option value="recent">Recently active</option>
+              <option value="recent">{t('recentlyActive', 'Recently active')}</option>
               <option value="name">Name</option>
-              <option value="created">Date created</option>
+              <option value="created">{t('dateCreated', 'Date created')}</option>
             </select>
           </div>
 
@@ -341,7 +343,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
             <div className="starred-boards-section">
               <div className="starred-boards-header">
                 <svg className="starred-header-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                Starred
+                {t('starred', 'Starred')}
               </div>
               <div className="boards-grid">
                 {starredBoards.map((board) => renderBoardCard(board))}
@@ -364,7 +366,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
             onClick={() => setShowArchivedBoards(!showArchivedBoards)}
           >
             <span className="section-toggle-icon">{showArchivedBoards ? '▾' : '▸'}</span>
-            Archived Boards
+            {t('archivedBoards', 'Archived Boards')}
             <span className="archived-count">{archivedBoards.length}</span>
           </button>
           {showArchivedBoards && (
@@ -374,8 +376,8 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                   <h3>{board.name}</h3>
                   {board.description && <p>{board.description}</p>}
                   <div className="archive-actions">
-                    <button onClick={() => handleRestoreBoard(board)} className="btn-primary btn-sm">Restore</button>
-                    <button onClick={() => handleDeleteBoard(board)} className="btn-danger btn-sm">Delete</button>
+                    <button onClick={() => handleRestoreBoard(board)} className="btn-primary btn-sm">{t('restore', 'Restore')}</button>
+                    <button onClick={() => handleDeleteBoard(board)} className="btn-danger btn-sm">{t('delete', 'Delete')}</button>
                   </div>
                 </div>
               ))}
@@ -388,10 +390,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
       {showCreateModal && (
         <div className="modal-overlay" onClick={() => setShowCreateModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Create New Board</h2>
+            <h2>{t('createNewBoard', 'Create New Board')}</h2>
             <form onSubmit={handleCreateBoard}>
               <div className="form-group">
-                <label htmlFor="board-name">Board Name</label>
+                <label htmlFor="board-name">{t('boardName', 'Board Name')}</label>
                 <input
                   type="text"
                   id="board-name"
@@ -403,7 +405,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="board-desc">Description (optional)</label>
+                <label htmlFor="board-desc">{t('descriptionOptional', 'Description (optional)')}</label>
                 <textarea
                   id="board-desc"
                   value={newBoardDesc}
@@ -414,10 +416,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setShowCreateModal(false)} className="btn-secondary">
-                  Cancel
+                  {t('cancel', 'Cancel')}
                 </button>
                 <button type="submit" className="btn-primary">
-                  Create
+                  {t('create', 'Create')}
                 </button>
               </div>
             </form>
@@ -429,10 +431,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
       {editingBoard && (
         <div className="modal-overlay" onClick={() => setEditingBoard(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Edit Board</h2>
+            <h2>{t('editBoard', 'Edit Board')}</h2>
             <form onSubmit={handleEditBoard}>
               <div className="form-group">
-                <label htmlFor="edit-board-name">Board Name</label>
+                <label htmlFor="edit-board-name">{t('boardName', 'Board Name')}</label>
                 <input
                   type="text"
                   id="edit-board-name"
@@ -444,7 +446,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="edit-board-desc">Description (optional)</label>
+                <label htmlFor="edit-board-desc">{t('descriptionOptional', 'Description (optional)')}</label>
                 <textarea
                   id="edit-board-desc"
                   value={editBoardDesc}
@@ -455,10 +457,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
               </div>
               <div className="modal-actions">
                 <button type="button" onClick={() => setEditingBoard(null)} className="btn-secondary">
-                  Cancel
+                  {t('cancel', 'Cancel')}
                 </button>
                 <button type="submit" className="btn-primary">
-                  Save
+                  {t('save', 'Save')}
                 </button>
               </div>
             </form>
@@ -470,10 +472,10 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
       {savingBoard && (
         <div className="modal-overlay" onClick={() => setSavingBoard(null)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>Save "{savingBoard.name}" as Template</h3>
+            <h3>{t('saveNameAsTemplate', 'Save "{{name}}" as Template', { name: savingBoard.name })}</h3>
             <form onSubmit={handleConfirmSaveTemplate}>
               <div className="form-group">
-                <label htmlFor="save-tpl-name">Template Name</label>
+                <label htmlFor="save-tpl-name">{t('templateName', 'Template Name')}</label>
                 <input
                   id="save-tpl-name"
                   type="text"
@@ -485,7 +487,7 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="save-tpl-desc">Description (optional)</label>
+                <label htmlFor="save-tpl-desc">{t('descriptionOptional', 'Description (optional)')}</label>
                 <textarea
                   id="save-tpl-desc"
                   value={saveTemplateDesc}
@@ -495,8 +497,8 @@ export default function BoardList({ onSelectBoard, onGoToUsers, user }: BoardLis
                 />
               </div>
               <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setSavingBoard(null)}>Cancel</button>
-                <button type="submit" className="btn-primary">Save Template</button>
+                <button type="button" className="btn-secondary" onClick={() => setSavingBoard(null)}>{t('cancel', 'Cancel')}</button>
+                <button type="submit" className="btn-primary">{t('saveTemplate', 'Save Template')}</button>
               </div>
             </form>
           </div>

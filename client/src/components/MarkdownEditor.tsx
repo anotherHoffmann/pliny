@@ -1,5 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import MarkdownRenderer from './MarkdownRenderer';
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 interface MarkdownEditorProps {
   value: string;
@@ -51,7 +53,7 @@ function applyFormat(
       const beforeLine = value.slice(0, lineStart);
       const restOfLine = value.slice(start);
       return {
-        newValue: beforeLine + `## ${linePrefix}` + restOfLine,
+        newValue: beforeLine + i18next.t('lineprefix', '## {{linePrefix}}', { linePrefix }) + restOfLine,
         cursorPos: start + 3,
       };
     }
@@ -68,7 +70,7 @@ function applyFormat(
 
     case 'codeBlock':
       if (selected) {
-        insert = `\n\`\`\`\n${selected}\n\`\`\`\n`;
+        insert = i18next.t('selected', '```\n{{selected}}\n```', { selected });
       } else {
         insert = `\n\`\`\`\n\n\`\`\`\n`;
       }
@@ -86,7 +88,7 @@ function applyFormat(
         const bl = value.slice(0, ls);
         const rl = value.slice(start);
         return {
-          newValue: bl + `- ${lp}` + rl,
+          newValue: bl + i18next.t('lp', '- {{lp}}', { lp }) + rl,
           cursorPos: start + 2,
         };
       }
@@ -128,6 +130,7 @@ export default function MarkdownEditor({
   placeholder,
   maxLength,
 }: MarkdownEditorProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<'write' | 'preview'>('write');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -156,14 +159,14 @@ export default function MarkdownEditor({
             className={`btn-secondary btn-sm md-tab-btn ${activeTab === 'write' ? 'active' : ''}`}
             onClick={() => setActiveTab('write')}
           >
-            Write
+            {t('write', 'Write')}
           </button>
           <button
             type="button"
             className={`btn-secondary btn-sm md-tab-btn ${activeTab === 'preview' ? 'active' : ''}`}
             onClick={() => setActiveTab('preview')}
           >
-            Preview
+            {t('preview', 'Preview')}
           </button>
         </div>
         {activeTab === 'write' && (
@@ -198,7 +201,7 @@ export default function MarkdownEditor({
           {value ? (
             <MarkdownRenderer content={value} />
           ) : (
-            <span className="md-editor-preview-empty">Nothing to preview</span>
+            <span className="md-editor-preview-empty">{t('nothingToPreview', 'Nothing to preview')}</span>
           )}
         </div>
       )}

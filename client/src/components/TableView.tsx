@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Board, Card, Column, Label, BoardMember } from '../types';
 import TableCell from './TableCell';
+import { useTranslation } from 'react-i18next'
 
 interface TableViewProps {
   board: Board;
@@ -36,6 +37,7 @@ interface GroupData {
 }
 
 export default function TableView({ board, filterCard, isAdmin, onCardUpdate, onCardClick, boardMembers }: TableViewProps) {
+  const { t } = useTranslation()
   const storageKey = `table-columns-${board.id}`;
   const [columns, setColumns] = useState<ColumnDef[]>(() => {
     const saved = localStorage.getItem(storageKey);
@@ -137,7 +139,7 @@ export default function TableView({ board, filterCard, isAdmin, onCardUpdate, on
   }, [allCards, sortKey, sortDir]);
 
   const groups: GroupData[] = useMemo(() => {
-    if (groupBy === 'none') return [{ label: 'All cards', cards: sortedCards }];
+    if (groupBy === 'none') return [{ label: t('allCards', 'All cards'), cards: sortedCards }];
 
     const map = new Map<string, { card: Card; column: Column }[]>();
     const orderKeys: string[] = [];
@@ -162,7 +164,7 @@ export default function TableView({ board, filterCard, isAdmin, onCardUpdate, on
             : ['Unassigned'];
           break;
         case 'label':
-          keys = item.card.labels?.length ? item.card.labels.map(l => l.name) : ['No label'];
+          keys = item.card.labels?.length ? item.card.labels.map(l => l.name) : [t('noLabel', 'No label')];
           break;
         default:
           keys = ['Other'];
@@ -200,17 +202,17 @@ export default function TableView({ board, filterCard, isAdmin, onCardUpdate, on
     <div className="table-view">
       <div className="table-toolbar">
         <div className="table-group-selector">
-          <label>Group by:</label>
+          <label>{t('groupBy', 'Group by:')}</label>
           <select value={groupBy} onChange={e => setGroupBy(e.target.value as GroupBy)}>
-            <option value="column">Status</option>
-            <option value="assignee">Assignee</option>
-            <option value="label">Label</option>
-            <option value="none">None</option>
+            <option value="column">{t('status', 'Status')}</option>
+            <option value="assignee">{t('assignee', 'Assignee')}</option>
+            <option value="label">{t('label', 'Label')}</option>
+            <option value="none">{t('none', 'None')}</option>
           </select>
         </div>
         <div className="column-picker-wrapper">
           <button className="btn-secondary btn-sm" onClick={() => setShowColumnPicker(!showColumnPicker)}>
-            Columns
+            {t('columns', 'Columns')}
           </button>
           {showColumnPicker && (
             <div className="column-picker-dropdown">

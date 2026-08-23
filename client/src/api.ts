@@ -1,4 +1,5 @@
 import { Board, Column, Card, User, BoardMember, Label, Comment, ChecklistItem, ActivityEntry, Notification, CustomField, BoardTemplate, SearchResponse, Attachment, ApiToken, Webhook, WebhookDelivery, SharedBoard } from './types';
+import i18next from 'i18next'
 
 const API_URL = '/api';
 
@@ -29,7 +30,7 @@ class ApiClient {
     };
 
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+      headers['Authorization'] = i18next.t('bearerToken', 'Bearer {{token}}', { token });
     }
 
     if (fnName) {
@@ -584,8 +585,8 @@ class ApiClient {
   // CSV
   async exportBoardCsv(boardId: string): Promise<void> {
     const token = this.getToken();
-    const response = await fetch(`${API_URL}/boards/${boardId}/csv/export`, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+    const response = await fetch(i18next.t('api_urlboardsboardidcsvexport', '{{API_URL}}/boards/{{boardId}}/csv/export', { API_URL, boardId }), {
+      headers: token ? { 'Authorization': i18next.t('bearerToken', 'Bearer {{token}}', { token }) } : {},
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({ error: 'Export failed' }));

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 interface PlinyLogoProps {
   size?: number;
   showName?: boolean;
@@ -5,6 +6,7 @@ interface PlinyLogoProps {
 }
 
 export default function PlinyLogo({ size = 32, showName, className }: PlinyLogoProps) {
+  const { t } = useTranslation()
   const icon = (
     <svg
       width={size}
@@ -12,7 +14,7 @@ export default function PlinyLogo({ size = 32, showName, className }: PlinyLogoP
       viewBox="0 0 40 40"
       fill="none"
       className={className}
-      aria-label="Pliny logo"
+      aria-label={t('plinyLogo', 'Pliny logo')}
     >
       {/* Plank 1 — short, left-leaning */}
       <g transform="rotate(-6 8 32)">
@@ -40,7 +42,7 @@ export default function PlinyLogo({ size = 32, showName, className }: PlinyLogoP
   return (
     <span className="pliny-lockup">
       {icon}
-      <span className="pliny-lockup-name">Pliny</span>
+      <span className="pliny-lockup-name">{t('pliny', 'Pliny')}</span>
     </span>
   );
 }

@@ -12,11 +12,11 @@ export default defineConfig(({command}) => ({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://server:3001',
+        target: 'http://localhost:3001',
         changeOrigin: true
       },
       '/socket.io': {
-        target: 'http://server:3001',
+        target: 'http://localhost:3001',
         ws: true
       }
     }

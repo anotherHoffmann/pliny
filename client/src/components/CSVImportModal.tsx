@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { api } from '../api';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface CSVImportModalProps {
   boardId: string;
@@ -29,6 +30,7 @@ const PLINY_FIELDS = [
 ];
 
 export default function CSVImportModal({ boardId, onClose, onImportComplete }: CSVImportModalProps) {
+  const { t } = useTranslation()
   const [step, setStep] = useState<'upload' | 'map' | 'done'>('upload');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,12 +62,12 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
       const token = api.getToken();
       const response = await fetch(`/api/boards/${boardId}/csv/import/preview`, {
         method: 'POST',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+        headers: token ? { 'Authorization': t('bearerToken', 'Bearer {{token}}', { token }) } : {},
         body: formData,
       });
 
       if (!response.ok) {
-        const err = await response.json().catch(() => ({ error: 'Upload failed' }));
+        const err = await response.json().catch(() => ({ error: t('uploadFailed', 'Upload failed') }));
         throw new Error(err.error || 'Upload failed');
       }
 
@@ -100,7 +102,7 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          ...(token ? { 'Authorization': t('bearerToken', 'Bearer {{token}}', { token }) } : {}),
         },
         body: JSON.stringify({ importId: preview.importId, mapping }),
       });
@@ -139,19 +141,17 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className={`modal ${step === 'map' ? 'modal-csv-import' : ''}`} onClick={(e) => e.stopPropagation()}>
-        <h2>Import Cards from CSV</h2>
+        <h2>{t('importCardsFromCsv', 'Import Cards from CSV')}</h2>
 
         {step !== 'done' && (
           <div className="csv-steps">
             <div className={`csv-step ${step === 'upload' ? 'active' : 'completed'}`}>
               <span className="csv-step-num">{step === 'upload' ? '1' : '\u2713'}</span>
-              Upload
+              {t('upload', 'Upload')}
             </div>
             <div className="csv-step-line" />
-            <div className={`csv-step ${step === 'map' ? 'active' : ''}`}>
-              <span className="csv-step-num">2</span>
-              Map & Preview
-            </div>
+            <div className={`csv-step ${step === 'map' ? 'active' : ''}`}><Trans i18nKey="spanClassnamecsvstepnum2spanMapPreview"><span className="csv-step-num">2</span>
+              Map & Preview</Trans></div>
           </div>
         )}
 
@@ -184,8 +184,8 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
                     <p className="csv-filename">{fileName}</p>
                   ) : (
                     <>
-                      <p className="csv-drop-title">Drop CSV file here</p>
-                      <p className="csv-drop-hint">or click to browse (max 5MB)</p>
+                      <p className="csv-drop-title">{t('dropCsvFileHere', 'Drop CSV file here')}</p>
+                      <p className="csv-drop-hint">{t('orClickToBrowseMax5mb', 'or click to browse (max 5MB)')}</p>
                     </>
                   )}
                 </>
@@ -196,14 +196,12 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
 
         {step === 'map' && preview && (
           <>
-            <p className="modal-subtitle">
-              {preview.rowCount} rows from <strong>{fileName}</strong>. {mappedCount} of {preview.headers.length} columns mapped.
-            </p>
+            <p className="modal-subtitle">{t('rowcountRowsFrom', '{{rowCount}} rows from', { rowCount: preview.rowCount })}<strong>{fileName}</strong>{t('mappedcountOfLengthColumnsMapped', '. {{mappedCount}} of {{length}} columns mapped.', { mappedCount, length: preview.headers.length })}</p>
 
             <div className="csv-mapping-table">
               <div className="csv-mapping-header">
-                <span>CSV Column</span>
-                <span>Maps To</span>
+                <span>{t('csvColumn', 'CSV Column')}</span>
+                <span>{t('mapsTo', 'Maps To')}</span>
               </div>
               {preview.headers.map(header => (
                 <div key={header} className={`csv-mapping-row${mapping[header] !== 'skip' ? ' mapped' : ''}`}>
@@ -221,12 +219,12 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
             </div>
 
             {mappedTitleCount === 0 && (
-              <div className="csv-error">A column must be mapped to Title to import cards.</div>
+              <div className="csv-error">{t('aColumnMustBeMappedToTitleToImportCards', 'A column must be mapped to Title to import cards.')}</div>
             )}
 
             {preview.sampleRows.length > 0 && (
               <div className="csv-preview">
-                <p className="csv-preview-label">Preview (first {preview.sampleRows.length} rows)</p>
+                <p className="csv-preview-label">{t('previewFirstLengthRows', 'Preview (first {{length}} rows)', { length: preview.sampleRows.length })}</p>
                 <div className="csv-preview-scroll">
                   <table>
                     <thead>
@@ -258,17 +256,16 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
               <circle cx="12" cy="12" r="10" />
               <polyline points="8 12 11 15 16 9" />
             </svg>
-            <p className="csv-result-count">
-              Imported {importResult.created} card{importResult.created !== 1 ? 's' : ''}
+            <p className="csv-result-count">{t('importedCreatedCard', 'Imported {{created}} card', { created: importResult.created })}{importResult.created !== 1 ? 's' : ''}
             </p>
             {importResult.errors.length > 0 && (
               <div className="csv-import-warnings">
-                <p className="csv-warnings-label">{importResult.errors.length} warning{importResult.errors.length !== 1 ? 's' : ''}:</p>
+                <p className="csv-warnings-label">{t('lengthWarning', '{{length}} warning', { length: importResult.errors.length })}{importResult.errors.length !== 1 ? 's' : ''}:</p>
                 <ul>
                   {importResult.errors.slice(0, 10).map((err, i) => (
-                    <li key={i}>Row {err.row}: {err.message}</li>
+                    <li key={i}>{t('rowRowMessage', 'Row {{row}}: {{message}}', { row: err.row, message: err.message })}</li>
                   ))}
-                  {importResult.errors.length > 10 && <li>...and {importResult.errors.length - 10} more</li>}
+                  {importResult.errors.length > 10 && <li>{t('and', '...and')} {importResult.errors.length - 10} more</li>}
                 </ul>
               </div>
             )}
@@ -282,7 +279,7 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
         <div className="modal-actions">
           {step === 'map' && (
             <button onClick={() => { setStep('upload'); setPreview(null); setError(null); setFileName(null); }} className="btn-secondary" style={{ marginRight: 'auto' }}>
-              Back
+              {t('back', 'Back')}
             </button>
           )}
           <button onClick={onClose} className="btn-secondary">
@@ -294,7 +291,7 @@ export default function CSVImportModal({ boardId, onClose, onImportComplete }: C
               className="btn-primary"
               disabled={loading || mappedTitleCount !== 1}
             >
-              {loading ? 'Importing...' : `Import ${preview?.rowCount || 0} Cards`}
+              {loading ? 'Importing...' : t('importValCards', 'Import {{val}} Cards', { val: preview?.rowCount || 0 })}
             </button>
           )}
         </div>

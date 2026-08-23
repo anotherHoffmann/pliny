@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { api } from '../api';
 import PlinyLogo from './PlinyLogo';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface SetupPageProps {
   onSetupComplete: (user: any) => void;
 }
 
 export default function SetupPage({ onSetupComplete }: SetupPageProps) {
+  const { t } = useTranslation()
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -45,11 +47,11 @@ export default function SetupPage({ onSetupComplete }: SetupPageProps) {
         <div className="login-logo">
           <PlinyLogo size={48} showName />
         </div>
-        <p className="login-subtitle">Welcome to Pliny</p>
-        <p className="setup-description">Create your admin account to get started.</p>
+        <p className="login-subtitle">{t('welcomeToPliny', 'Welcome to Pliny')}</p>
+        <p className="setup-description">{t('createYourAdminAccountToGetStarted', 'Create your admin account to get started.')}</p>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="setup-username">Username</label>
+            <label htmlFor="setup-username">{t('username', 'Username')}</label>
             <input
               type="text"
               id="setup-username"
@@ -62,7 +64,7 @@ export default function SetupPage({ onSetupComplete }: SetupPageProps) {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="setup-password">Password</label>
+            <label htmlFor="setup-password">{t('password', 'Password')}</label>
             <div className="password-input-wrapper">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -83,7 +85,7 @@ export default function SetupPage({ onSetupComplete }: SetupPageProps) {
             </div>
           </div>
           <div className="form-group">
-            <label htmlFor="setup-confirm-password">Confirm Password</label>
+            <label htmlFor="setup-confirm-password">{t('confirmPassword', 'Confirm Password')}</label>
             <div className="password-input-wrapper">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -99,8 +101,8 @@ export default function SetupPage({ onSetupComplete }: SetupPageProps) {
           {error && <div className="error" role="alert">{error}</div>}
           <button type="submit" disabled={loading}>
             {loading ? (
-              <span className="btn-spinner"><span className="spinner-sm" />Creating account…</span>
-            ) : 'Create Account'}
+              <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmCreatingAccount"><span className="spinner-sm" />Creating account…</Trans></span>
+            ) : t('createAccount', 'Create Account')}
           </button>
         </form>
       </div>

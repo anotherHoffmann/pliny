@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CustomField } from '../types';
 import { api } from '../api';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useTranslation } from 'react-i18next'
 
 const FIELD_TYPES = [
   { value: 'text', label: 'Text' },
@@ -19,6 +20,7 @@ interface CustomFieldManagerProps {
 }
 
 export default function CustomFieldManager({ boardId, fields, onClose, onFieldsChanged }: CustomFieldManagerProps) {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [newName, setNewName] = useState('');
   const [newType, setNewType] = useState<string>('text');
@@ -86,7 +88,7 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
   };
 
   const handleDelete = async (field: CustomField) => {
-    if (!await confirm(`Delete field "${field.name}"? All card values for this field will be removed.`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('deleteFieldNameAllCardValuesForThisFieldWillBeRemoved', 'Delete field "{{name}}"? All card values for this field will be removed.', { name: field.name }), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteCustomField(field.id);
       onFieldsChanged();
@@ -104,15 +106,15 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
-        <h2>Custom Fields</h2>
-        <p className="modal-subtitle">Define custom metadata fields for cards on this board.</p>
+        <h2>{t('customFields', 'Custom Fields')}</h2>
+        <p className="modal-subtitle">{t('defineCustomMetadataFieldsForCardsOnThisBoard', 'Define custom metadata fields for cards on this board.')}</p>
 
         <form onSubmit={handleAdd} className="field-add-form">
           <input
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Field name..."
+            placeholder={t('fieldName', 'Field name...')}
             className="field-add-name"
             maxLength={100}
             autoFocus
@@ -127,13 +129,13 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
             ))}
           </select>
           <button type="submit" className="btn-primary btn-sm" disabled={!newName.trim() || saving}>
-            Add
+            {t('add2', 'Add')}
           </button>
         </form>
 
         {newType === 'dropdown' && (
           <div className="field-options-editor">
-            <span className="field-options-label">Options:</span>
+            <span className="field-options-label">{t('options', 'Options:')}</span>
             {newOptions.map((opt, i) => (
               <div key={i} className="field-option-row">
                 <input
@@ -144,7 +146,7 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
                     updated[i] = e.target.value;
                     setNewOptions(updated);
                   }}
-                  placeholder={`Option ${i + 1}`}
+                  placeholder={t('optionVal', 'Option {{val}}', { val: i + 1 })}
                   className="field-option-input"
                   maxLength={100}
                 />
@@ -164,14 +166,14 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
               className="btn-secondary btn-sm field-option-add"
               onClick={() => setNewOptions([...newOptions, ''])}
             >
-              + Add option
+              {t('addOption', '+ Add option')}
             </button>
           </div>
         )}
 
         <div className="field-manager-list">
           {fields.length === 0 ? (
-            <p className="empty-assignees">No custom fields yet.</p>
+            <p className="empty-assignees">{t('noCustomFieldsYet', 'No custom fields yet.')}</p>
           ) : (
             fields.map((field) => (
               <div key={field.id} className="field-row">
@@ -192,11 +194,11 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
                       />
                       <span className="field-type-badge">{field.field_type}</span>
                       <button className="btn-primary btn-sm" onClick={() => handleSaveEdit(field)}>Save</button>
-                      <button className="btn-secondary btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                      <button className="btn-secondary btn-sm" onClick={() => setEditingId(null)}>{t('cancel', 'Cancel')}</button>
                     </div>
                     {field.field_type === 'dropdown' && (
                       <div className="field-options-editor">
-                        <span className="field-options-label">Options:</span>
+                        <span className="field-options-label">{t('options', 'Options:')}</span>
                         {editingOptions.map((opt, i) => (
                           <div key={i} className="field-option-row">
                             <input
@@ -207,7 +209,7 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
                                 updated[i] = e.target.value;
                                 setEditingOptions(updated);
                               }}
-                              placeholder={`Option ${i + 1}`}
+                              placeholder={t('optionVal', 'Option {{val}}', { val: i + 1 })}
                               className="field-option-input"
                               maxLength={100}
                             />
@@ -227,7 +229,7 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
                           className="btn-secondary btn-sm field-option-add"
                           onClick={() => setEditingOptions([...editingOptions, ''])}
                         >
-                          + Add option
+                          {t('addOption', '+ Add option')}
                         </button>
                       </div>
                     )}
@@ -241,14 +243,14 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
                     <button
                       className={`field-show-toggle${field.show_on_card ? ' active' : ''}`}
                       onClick={() => handleToggleShowOnCard(field)}
-                      title={field.show_on_card ? 'Shown on card' : 'Hidden on card'}
+                      title={field.show_on_card ? t('shownOnCard', 'Shown on card') : t('hiddenOnCard', 'Hidden on card')}
                     >
                       {field.show_on_card ? 'On card' : 'Hidden'}
                     </button>
                     <button
                       onClick={() => handleDelete(field)}
                       className="btn-sm btn-delete-assignee"
-                      title="Delete field"
+                      title={t('deleteField', 'Delete field')}
                     >
                       ×
                     </button>
@@ -260,7 +262,7 @@ export default function CustomFieldManager({ boardId, fields, onClose, onFieldsC
         </div>
 
         <div className="modal-actions">
-          <button onClick={onClose} className="btn-secondary">Close</button>
+          <button onClick={onClose} className="btn-secondary">{t('close', 'Close')}</button>
         </div>
       </div>
     </div>

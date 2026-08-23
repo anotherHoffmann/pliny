@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Column, Label, BoardMember } from '../types';
+import { useTranslation } from 'react-i18next'
 
 interface BulkActionToolbarProps {
   selectedCount: number;
@@ -32,6 +33,7 @@ export default function BulkActionToolbar({
   onClearSelection,
   allSelected,
 }: BulkActionToolbarProps) {
+  const { t } = useTranslation()
   const [openDropdown, setOpenDropdown] = useState<'move' | 'assign' | 'label' | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,7 @@ export default function BulkActionToolbar({
             checked={allSelected}
             onChange={() => allSelected ? onClearSelection() : onSelectAll()}
           />
-          <span>{selectedCount} selected</span>
+          <span>{t('selectedcountSelected', '{{selectedCount}} selected', { selectedCount })}</span>
         </label>
       </div>
 
@@ -65,7 +67,7 @@ export default function BulkActionToolbar({
             className="btn-secondary btn-sm"
             onClick={() => setOpenDropdown(openDropdown === 'move' ? null : 'move')}
           >
-            Move to...
+            {t('moveTo2', 'Move to...')}
           </button>
           {openDropdown === 'move' && (
             <div className="bulk-dropdown bulk-dropdown-up">
@@ -94,7 +96,7 @@ export default function BulkActionToolbar({
                 </button>
               ))}
               {boardMembers.length === 0 && (
-                <div className="bulk-dropdown-empty">No board members</div>
+                <div className="bulk-dropdown-empty">{t('noBoardMembers', 'No board members')}</div>
               )}
             </div>
           )}
@@ -117,7 +119,7 @@ export default function BulkActionToolbar({
                 </button>
               ))}
               {boardLabels.length === 0 && (
-                <div className="bulk-dropdown-empty">No labels defined</div>
+                <div className="bulk-dropdown-empty">{t('noLabelsDefined', 'No labels defined')}</div>
               )}
             </div>
           )}
@@ -125,17 +127,17 @@ export default function BulkActionToolbar({
 
         {/* Archive */}
         <button className="btn-secondary btn-sm" onClick={onArchive}>
-          Archive
+          {t('archive', 'Archive')}
         </button>
 
         {/* Delete */}
         <button className="btn-danger btn-sm" onClick={onDelete}>
-          Delete
+          {t('delete', 'Delete')}
         </button>
       </div>
 
-      <button className="bulk-toolbar-close" onClick={onClearSelection} aria-label="Clear selection">
-        &times;
+      <button className="bulk-toolbar-close" onClick={onClearSelection} aria-label={t('clearSelection', 'Clear selection')}>
+        {t('times', '&times;')}
       </button>
     </div>
   );

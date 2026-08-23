@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { api } from '../api';
 import PlinyLogo from './PlinyLogo';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface ResetPasswordFormProps {
   onNavigateToLogin: () => void;
@@ -21,6 +22,7 @@ function getPasswordStrength(pw: string): { score: number; label: string } {
 }
 
 export default function ResetPasswordForm({ onNavigateToLogin, onNavigateToForgotPassword }: ResetPasswordFormProps) {
+  const { t } = useTranslation()
   const [token, setToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -86,9 +88,9 @@ export default function ResetPasswordForm({ onNavigateToLogin, onNavigateToForgo
             <div className="auth-result-icon auth-result-icon-success">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
             </div>
-            <p>Password updated successfully!</p>
+            <p>{t('passwordUpdatedSuccessfully', 'Password updated successfully!')}</p>
             <button type="button" className="btn-primary" onClick={onNavigateToLogin} style={{ width: '100%' }}>
-              Log in
+              {t('logIn', 'Log in')}
             </button>
           </div>
         ) : !token ? (
@@ -96,17 +98,17 @@ export default function ResetPasswordForm({ onNavigateToLogin, onNavigateToForgo
             <div className="auth-result-icon auth-result-icon-error">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
             </div>
-            <p>No reset token found.</p>
+            <p>{t('noResetTokenFound', 'No reset token found.')}</p>
             <button type="button" className="btn-link login-back-link" onClick={onNavigateToForgotPassword}>
-              Request a new reset link
+              {t('requestANewResetLink', 'Request a new reset link')}
             </button>
           </div>
         ) : (
           <>
-            <p className="login-subtitle">Enter your new password</p>
+            <p className="login-subtitle">{t('enterYourNewPassword', 'Enter your new password')}</p>
             <form onSubmit={handleSubmit} noValidate>
               <div className="form-group">
-                <label htmlFor="new-password">New password</label>
+                <label htmlFor="new-password">{t('newPassword', 'New password')}</label>
                 <div className="password-input-wrapper">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -142,7 +144,7 @@ export default function ResetPasswordForm({ onNavigateToLogin, onNavigateToForgo
                 )}
               </div>
               <div className="form-group">
-                <label htmlFor="confirm-password">Confirm password</label>
+                <label htmlFor="confirm-password">{t('confirmPassword2', 'Confirm password')}</label>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="confirm-password"
@@ -162,19 +164,19 @@ export default function ResetPasswordForm({ onNavigateToLogin, onNavigateToForgo
                       onClick={onNavigateToForgotPassword}
                       style={{ marginLeft: '0.5rem' }}
                     >
-                      Request a new one
+                      {t('requestANewOne', 'Request a new one')}
                     </button>
                   )}
                 </div>
               )}
               <button type="submit" disabled={loading || !password || !confirmPassword}>
                 {loading ? (
-                  <span className="btn-spinner"><span className="spinner-sm" />Updating…</span>
-                ) : 'Update password'}
+                  <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmUpdating"><span className="spinner-sm" />Updating…</Trans></span>
+                ) : t('updatePassword', 'Update password')}
               </button>
             </form>
             <button type="button" className="btn-link login-back-link" onClick={onNavigateToLogin}>
-              Back to login
+              {t('backToLogin', 'Back to login')}
             </button>
           </>
         )}

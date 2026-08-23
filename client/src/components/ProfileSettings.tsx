@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { User, ApiToken } from '../types';
 import AppBar from './AppBar';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface ProfileSettingsProps {
   user: User;
@@ -19,6 +20,7 @@ const NOTIFICATION_TOGGLES = [
 ];
 
 export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) {
+  const { t } = useTranslation()
   const [totpEnabled, setTotpEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -284,7 +286,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
 
       <div className="profile-settings-content">
         <section className="profile-section">
-          <h2>Account</h2>
+          <h2>{t('account', 'Account')}</h2>
           <div className="profile-avatar">
             {user.avatar_url ? (
               <img src={user.avatar_url} alt={user.display_name || user.username} className="profile-avatar-img" />
@@ -295,7 +297,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
             )}
           </div>
           <div className="profile-field">
-            <label>Username</label>
+            <label>{t('username', 'Username')}</label>
             <span>{user.username}</span>
           </div>
           <div className="profile-field">
@@ -304,17 +306,17 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
           </div>
           {user.created_at && (
             <div className="profile-field">
-              <label>Member since</label>
+              <label>{t('memberSince', 'Member since')}</label>
               <span>{new Date(user.created_at).toLocaleDateString()}</span>
             </div>
           )}
         </section>
 
         <section className="profile-section profile-edit-section">
-          <h2>Profile</h2>
+          <h2>{t('profile', 'Profile')}</h2>
           <form onSubmit={handleSaveProfile}>
             <div className="form-group">
-              <label htmlFor="display-name">Display name</label>
+              <label htmlFor="display-name">{t('displayName', 'Display name')}</label>
               <input
                 type="text"
                 id="display-name"
@@ -323,10 +325,10 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                 placeholder={user.username}
                 maxLength={100}
               />
-              <span className="form-hint">This is how your name appears to others</span>
+              <span className="form-hint">{t('thisIsHowYourNameAppearsToOthers', 'This is how your name appears to others')}</span>
             </div>
             <div className="form-group">
-              <label htmlFor="email">Email</label>
+              <label htmlFor="email">{t('email', 'Email')}</label>
               <input
                 type="email"
                 id="email"
@@ -334,7 +336,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                 onChange={(e) => { setEmail(e.target.value); setProfileError(''); }}
                 placeholder="you@example.com"
               />
-              <span className="form-hint">Used for password reset and notifications</span>
+              <span className="form-hint">{t('usedForPasswordResetAndNotifications', 'Used for password reset and notifications')}</span>
             </div>
             {profileError && <div className="error" id="profile-error" role="alert">{profileError}</div>}
             {profileSuccess && (
@@ -346,18 +348,18 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
             <div className="profile-actions">
               <button type="submit" disabled={profileSaving} aria-describedby={profileError ? 'profile-error' : undefined}>
                 {profileSaving ? (
-                  <span className="btn-spinner"><span className="spinner-sm" />Saving…</span>
-                ) : 'Save profile'}
+                  <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmSaving"><span className="spinner-sm" />Saving…</Trans></span>
+                ) : t('saveProfile', 'Save profile')}
               </button>
             </div>
           </form>
         </section>
 
         <section className="profile-section password-section">
-          <h2>Change Password</h2>
+          <h2>{t('changePassword', 'Change Password')}</h2>
           <form onSubmit={handleChangePassword}>
             <div className="form-group">
-              <label htmlFor="current-password">Current password</label>
+              <label htmlFor="current-password">{t('currentPassword', 'Current password')}</label>
               <div className="password-input-wrapper">
                 <input
                   type={showPasswords ? 'text' : 'password'}
@@ -377,7 +379,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
               </div>
             </div>
             <div className="form-group">
-              <label htmlFor="new-password">New password</label>
+              <label htmlFor="new-password">{t('newPassword', 'New password')}</label>
               <input
                 type={showPasswords ? 'text' : 'password'}
                 id="new-password"
@@ -388,7 +390,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
               />
             </div>
             <div className="form-group">
-              <label htmlFor="confirm-new-password">Confirm new password</label>
+              <label htmlFor="confirm-new-password">{t('confirmNewPassword', 'Confirm new password')}</label>
               <input
                 type={showPasswords ? 'text' : 'password'}
                 id="confirm-new-password"
@@ -407,7 +409,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
             <div className="profile-actions">
               <button type="submit" disabled={passwordSaving || !currentPassword || !newPassword || !confirmNewPassword}>
                 {passwordSaving ? (
-                  <span className="btn-spinner"><span className="spinner-sm" />Changing…</span>
+                  <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmChanging"><span className="spinner-sm" />Changing…</Trans></span>
                 ) : 'Change password'}
               </button>
             </div>
@@ -415,36 +417,36 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
         </section>
 
         <section className="profile-section">
-          <h2>Two-Factor Authentication</h2>
+          <h2>{t('twofactorAuthentication', 'Two-Factor Authentication')}</h2>
 
           {loading ? (
             <p className="profile-loading">Loading...</p>
           ) : showBackupCodes ? (
             <div className="totp-backup-codes">
-              <p className="totp-success">2FA has been enabled successfully!</p>
-              <p className="totp-warning">Save these backup codes in a safe place. Each code can only be used once. You won't be able to see them again.</p>
+              <p className="totp-success">{t('2faHasBeenEnabledSuccessfully', '2FA has been enabled successfully!')}</p>
+              <p className="totp-warning">{t('saveTheseBackupCodesInASafePlaceEachCodeCanOnlyBeUsedOnceYouWontBeAbleToSeeThemAgain', 'Save these backup codes in a safe place. Each code can only be used once. You won\'t be able to see them again.')}</p>
               <div className="backup-codes-grid">
                 {backupCodes.map((code, i) => (
                   <code key={i} className="backup-code">{code}</code>
                 ))}
               </div>
               <button onClick={handleFinishSetup} className="btn-primary">
-                I've saved my backup codes
+                {t('iveSavedMyBackupCodes', 'I\'ve saved my backup codes')}
               </button>
             </div>
           ) : setupMode ? (
             <div className="totp-setup">
-              <p>Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):</p>
+              <p>{t('scanThisQrCodeWithYourAuthenticatorAppGoogleAuthenticatorAuthyEtc', 'Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):')}</p>
               <div className="totp-qr">
-                <img src={qrCode} alt="TOTP QR Code" />
+                <img src={qrCode} alt={t('totpQrCode', 'TOTP QR Code')} />
               </div>
               <details className="totp-manual-entry">
-                <summary>Can't scan? Enter manually</summary>
+                <summary>{t('cantScanEnterManually', 'Can\'t scan? Enter manually')}</summary>
                 <code className="totp-secret">{secretKey}</code>
               </details>
               <form onSubmit={handleVerifyAndEnable}>
                 <div className="form-group">
-                  <label htmlFor="verify-code">Enter the 6-digit code from your app to verify</label>
+                  <label htmlFor="verify-code">{t('enterThe6digitCodeFromYourAppToVerify', 'Enter the 6-digit code from your app to verify')}</label>
                   <input
                     type="text"
                     id="verify-code"
@@ -461,22 +463,22 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                 <div className="profile-actions">
                   <button type="submit" disabled={setupLoading || verifyCode.length < 6}>
                     {setupLoading ? (
-                      <span className="btn-spinner"><span className="spinner-sm" />Verifying…</span>
-                    ) : 'Enable 2FA'}
+                      <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmVerifying"><span className="spinner-sm" />Verifying…</Trans></span>
+                    ) : t('enable2fa', 'Enable 2FA')}
                   </button>
                   <button type="button" className="btn-secondary" onClick={() => { setSetupMode(false); setSetupError(''); }}>
-                    Cancel
+                    {t('cancel', 'Cancel')}
                   </button>
                 </div>
               </form>
             </div>
           ) : totpEnabled ? (
             <div className="totp-enabled">
-              <p className="totp-status-badge enabled">2FA is enabled</p>
+              <p className="totp-status-badge enabled">{t('2faIsEnabled', '2FA is enabled')}</p>
               {disableMode ? (
                 <form onSubmit={handleDisable}>
                   <div className="form-group">
-                    <label htmlFor="disable-password">Enter your password to disable 2FA</label>
+                    <label htmlFor="disable-password">{t('enterYourPasswordToDisable2fa', 'Enter your password to disable 2FA')}</label>
                     <div className="password-input-wrapper">
                       <input
                         type={showDisablePassword ? 'text' : 'password'}
@@ -499,33 +501,33 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                   <div className="profile-actions">
                     <button type="submit" className="btn-danger" disabled={disableLoading}>
                       {disableLoading ? (
-                        <span className="btn-spinner"><span className="spinner-sm" />Disabling…</span>
-                      ) : 'Disable 2FA'}
+                        <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmDisabling"><span className="spinner-sm" />Disabling…</Trans></span>
+                      ) : t('disable2fa', 'Disable 2FA')}
                     </button>
                     <button type="button" className="btn-secondary" onClick={() => { setDisableMode(false); setDisablePassword(''); setDisableError(''); }}>
-                      Cancel
+                      {t('cancel', 'Cancel')}
                     </button>
                   </div>
                 </form>
               ) : (
                 <button onClick={() => setDisableMode(true)} className="btn-secondary">
-                  Disable 2FA
+                  {t('disable2fa', 'Disable 2FA')}
                 </button>
               )}
             </div>
           ) : (
             <div className="totp-disabled">
-              <p>Add an extra layer of security to your account by requiring a verification code when logging in with your password.</p>
+              <p>{t('addAnExtraLayerOfSecurityToYourAccountByRequiringAVerificationCodeWhenLoggingInWithYourPassword', 'Add an extra layer of security to your account by requiring a verification code when logging in with your password.')}</p>
               {setupError && <div className="error">{setupError}</div>}
               <button onClick={handleStartSetup} disabled={setupLoading}>
-                {setupLoading ? 'Setting up...' : 'Set up 2FA'}
+                {setupLoading ? t('settingUp', 'Setting up...') : t('setUp2fa', 'Set up 2FA')}
               </button>
             </div>
           )}
         </section>
 
         <section className="profile-section">
-          <h2>Email Notifications</h2>
+          <h2>{t('emailNotifications', 'Email Notifications')}</h2>
 
           {prefsLoading ? (
             <p className="profile-loading">Loading...</p>
@@ -534,13 +536,13 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
               {!smtpConfigured && (
                 <div className="notification-prefs-banner">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/><path d="M8 5v3M8 10.5v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                  Email notifications have not been configured by your administrator.
+                  {t('emailNotificationsHaveNotBeenConfiguredByYourAdministrator', 'Email notifications have not been configured by your administrator.')}
                 </div>
               )}
               <div className={`settings-card${!smtpConfigured ? ' settings-card-disabled' : ''}`}>
                 <div className="settings-card-header">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                  <h3>Notification Preferences</h3>
+                  <h3>{t('notificationPreferences', 'Notification Preferences')}</h3>
                 </div>
                 {NOTIFICATION_TOGGLES.map((toggle, idx) => {
                   const value = notifPrefs[toggle.key] ?? toggle.defaultOn;
@@ -571,8 +573,8 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
         </section>
 
         <section className="profile-section api-tokens-section">
-          <h2>API Tokens</h2>
-          <p className="profile-section-desc">Personal access tokens allow third-party applications to access the Plank API on your behalf.</p>
+          <h2>{t('apiTokens', 'API Tokens')}</h2>
+          <p className="profile-section-desc">{t('personalAccessTokensAllowThirdpartyApplicationsToAccessThePlankApiOnYourBehalf', 'Personal access tokens allow third-party applications to access the Plank API on your behalf.')}</p>
 
           {tokensLoading ? (
             <p className="profile-loading">Loading...</p>
@@ -582,9 +584,9 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
               {showNewToken && showNewToken.token && (
                 <div className="token-modal-overlay" onClick={() => setShowNewToken(null)}>
                   <div className="token-modal" onClick={e => e.stopPropagation()}>
-                    <h3>Token Created</h3>
+                    <h3>{t('tokenCreated', 'Token Created')}</h3>
                     <p className="token-warning">
-                      Make sure to copy your personal access token now. You won't be able to see it again!
+                      {t('makeSureToCopyYourPersonalAccessTokenNowYouWontBeAbleToSeeItAgain', 'Make sure to copy your personal access token now. You won\'t be able to see it again!')}
                     </p>
                     <div className="token-display">
                       <code>{showNewToken.token}</code>
@@ -596,7 +598,7 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                       </button>
                     </div>
                     <button className="btn-primary" onClick={() => setShowNewToken(null)}>
-                      Done
+                      {t('done', 'Done')}
                     </button>
                   </div>
                 </div>
@@ -610,16 +612,16 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                       <div className="token-info">
                         <div className="token-name">{token.name}</div>
                         <div className="token-meta">
-                          Created {formatTokenDate(token.created_at)}
-                          {token.last_used_at && <> &middot; Last used {formatTokenDate(token.last_used_at)}</>}
-                          {token.expires_at && <> &middot; Expires {formatTokenDate(token.expires_at)}</>}
+                          {t('created', 'Created')} {formatTokenDate(token.created_at)}
+                          {token.last_used_at && <> {t('middotLastUsed', '&middot; Last used')} {formatTokenDate(token.last_used_at)}</>}
+                          {token.expires_at && <> {t('middotExpires', '&middot; Expires')} {formatTokenDate(token.expires_at)}</>}
                         </div>
                       </div>
                       <button
                         className="btn-danger btn-sm"
                         onClick={() => handleRevokeToken(token.id)}
                       >
-                        Revoke
+                        {t('revoke', 'Revoke')}
                       </button>
                     </div>
                   ))}
@@ -630,28 +632,28 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
               {showCreateForm ? (
                 <form className="token-create-form" onSubmit={handleCreateToken}>
                   <div className="form-group">
-                    <label htmlFor="token-name">Token name</label>
+                    <label htmlFor="token-name">{t('tokenName', 'Token name')}</label>
                     <input
                       type="text"
                       id="token-name"
                       value={newTokenName}
                       onChange={e => setNewTokenName(e.target.value.slice(0, 100))}
-                      placeholder="e.g. CI/CD Pipeline"
+                      placeholder={t('egCicdPipeline', 'e.g. CI/CD Pipeline')}
                       maxLength={100}
                       required
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="token-expiry">Expiration</label>
+                    <label htmlFor="token-expiry">{t('expiration', 'Expiration')}</label>
                     <select
                       id="token-expiry"
                       value={newTokenExpiry}
                       onChange={e => setNewTokenExpiry(e.target.value)}
                     >
-                      <option value="never">No expiration</option>
-                      <option value="30">30 days</option>
-                      <option value="60">60 days</option>
-                      <option value="90">90 days</option>
+                      <option value="never">{t('noExpiration', 'No expiration')}</option>
+                      <option value="30">{t('30Days', '30 days')}</option>
+                      <option value="60">{t('60Days', '60 days')}</option>
+                      <option value="90">{t('90Days', '90 days')}</option>
                     </select>
                   </div>
                   <div className="profile-actions">
@@ -659,18 +661,18 @@ export default function ProfileSettings({ user, onBack }: ProfileSettingsProps) 
                       {creatingToken ? 'Creating...' : 'Generate token'}
                     </button>
                     <button type="button" className="btn-secondary" onClick={() => setShowCreateForm(false)}>
-                      Cancel
+                      {t('cancel', 'Cancel')}
                     </button>
                   </div>
                 </form>
               ) : (
                 <div className="token-actions">
                   <button onClick={() => setShowCreateForm(true)}>
-                    Generate new token
+                    {t('generateNewToken', 'Generate new token')}
                   </button>
                   {tokens.length > 1 && (
                     <button className="btn-danger" onClick={handleRevokeAllTokens}>
-                      Revoke all
+                      {t('revokeAll', 'Revoke all')}
                     </button>
                   )}
                 </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../api';
 import PlinyLogo from './PlinyLogo';
+import { useTranslation, Trans } from 'react-i18next'
 
 interface LoginProps {
   onLogin: (username: string, password: string) => Promise<void>;
@@ -12,6 +13,7 @@ interface LoginProps {
 }
 
 export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onSso2faComplete, onForgotPassword }: LoginProps) {
+  const { t } = useTranslation()
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -45,8 +47,8 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
 
   useEffect(() => {
     if (ssoError) {
-      setError(ssoError === 'state_mismatch' ? 'SSO session expired. Please try again.' :
-               ssoError === 'not_configured' ? 'SSO is not configured.' :
+      setError(ssoError === 'state_mismatch' ? t('ssoSessionExpiredPleaseTryAgain', 'SSO session expired. Please try again.') :
+               ssoError === 'not_configured' ? t('ssoIsNotConfigured', 'SSO is not configured.') :
                `SSO login failed: ${ssoError}`);
     }
   }, [ssoError]);
@@ -102,10 +104,10 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
           <div className="login-logo">
             <PlinyLogo size={48} showName />
           </div>
-          <p className="login-subtitle">Enter the 6-digit code from your authenticator app</p>
+          <p className="login-subtitle">{t('enterThe6digitCodeFromYourAuthenticatorApp', 'Enter the 6-digit code from your authenticator app')}</p>
           <form onSubmit={handleVerify2fa}>
             <div className="form-group">
-              <label htmlFor="totp-code">Verification code</label>
+              <label htmlFor="totp-code">{t('verificationCode', 'Verification code')}</label>
               <input
                 ref={totpInputRef}
                 type="text"
@@ -119,12 +121,12 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
                 required
                 aria-describedby={error ? 'totp-error' : 'totp-hint'}
               />
-              <span className="form-hint" id="totp-hint">Or enter a backup code</span>
+              <span className="form-hint" id="totp-hint">{t('orEnterABackupCode', 'Or enter a backup code')}</span>
             </div>
             {error && <div className="error" id="totp-error" role="alert">{error}</div>}
             <button type="submit" disabled={loading || totpCode.length < 6}>
               {loading ? (
-                <span className="btn-spinner"><span className="spinner-sm" />Verifying…</span>
+                <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmVerifying"><span className="spinner-sm" />Verifying…</Trans></span>
               ) : 'Verify'}
             </button>
             <button
@@ -132,7 +134,7 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
               className="btn-link login-back-link"
               onClick={() => { setAwaiting2fa(false); setTotpCode(''); setError(''); onSso2faComplete?.(); }}
             >
-              Back to login
+              {t('backToLogin', 'Back to login')}
             </button>
           </form>
         </div>
@@ -148,7 +150,7 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
         </div>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">{t('username', 'Username')}</label>
             <input
               type="text"
               id="username"
@@ -160,7 +162,7 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
             />
           </div>
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t('password', 'Password')}</label>
             <div className="password-input-wrapper">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -181,14 +183,14 @@ export default function Login({ onLogin, onSsoLogin, ssoError, sso2faTicket, onS
             </div>
             {onForgotPassword && (
               <button type="button" className="btn-link forgot-password-link" onClick={onForgotPassword}>
-                Forgot password?
+                {t('forgotPassword', 'Forgot password?')}
               </button>
             )}
           </div>
           {error && <div className="error" id="login-error" role="alert">{error}</div>}
           <button type="submit" disabled={loading}>
             {loading ? (
-              <span className="btn-spinner"><span className="spinner-sm" />Logging in…</span>
+              <span className="btn-spinner"><Trans i18nKey="spanClassnamespinnersmLoggingIn"><span className="spinner-sm" />Logging in…</Trans></span>
             ) : 'Login'}
           </button>
         </form>

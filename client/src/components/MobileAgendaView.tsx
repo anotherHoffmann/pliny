@@ -1,6 +1,8 @@
 import { useEffect, useRef, useMemo, useState, forwardRef, useImperativeHandle } from 'react';
 import { Board, Card } from '../types';
 import { MobileCalendarCard } from './CalendarView';
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 interface MobileAgendaViewProps {
   board: Board;
@@ -36,9 +38,9 @@ function formatGroupHeader(dateKey: string): string {
   const date = new Date(y, m - 1, d);
   const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
   const monthDay = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-  if (isToday(dateKey)) return `Today — ${weekday}, ${monthDay}`;
-  if (isTomorrow(dateKey)) return `Tomorrow — ${weekday}, ${monthDay}`;
-  return `${weekday}, ${monthDay}`;
+  if (isToday(dateKey)) return i18next.t('todayWeekdayMonthday', 'Today — {{weekday}}, {{monthDay}}', { weekday, monthDay });
+  if (isTomorrow(dateKey)) return i18next.t('tomorrowWeekdayMonthday', 'Tomorrow — {{weekday}}, {{monthDay}}', { weekday, monthDay });
+  return i18next.t('weekdayMonthday', '{{weekday}}, {{monthDay}}', { weekday, monthDay });
 }
 
 interface DateGroup {
@@ -52,6 +54,7 @@ export interface MobileAgendaHandle {
 
 const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
   function MobileAgendaView({ board, filterCard, isAdmin, onOpenInBoard, onChangeDate, onRemoveDate, onActiveDateChange, onSwipeLeft, onSwipeRight }, ref) {
+    const { t } = useTranslation()
     const scrollRef = useRef<HTMLDivElement>(null);
     const headerRefs = useRef<Map<string, HTMLElement>>(new Map());
     const [overdueCollapsed, setOverdueCollapsed] = useState(false);
@@ -157,7 +160,7 @@ const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
             }
           }
         },
-        { root: container, rootMargin: '0px 0px -80% 0px', threshold: 0 }
+        { root: container, rootMargin: t('0px0px800px', '0px 0px -80% 0px'), threshold: 0 }
       );
 
       headerRefs.current.forEach((el) => observer.observe(el));
@@ -233,9 +236,9 @@ const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
               ref={(el) => setHeaderRef('overdue', el)}
               data-date-key="overdue"
             >
-              <span className="agenda-overdue-label">Overdue</span>
+              <span className="agenda-overdue-label">{t('overdue', 'Overdue')}</span>
               <span className="agenda-overdue-count">{overdueGroups.reduce((n, g) => n + g.cards.length, 0)}</span>
-              <span className={`agenda-collapse-arrow${overdueCollapsed ? ' rotated' : ''}`}>&#x2039;</span>
+              <span className={`agenda-collapse-arrow${overdueCollapsed ? ' rotated' : ''}`}>{t('x2039', '&#x2039;')}</span>
             </button>
             {!overdueCollapsed && overdueGroups.map(renderGroup)}
           </div>
@@ -244,7 +247,7 @@ const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
         {upcomingGroups.map(renderGroup)}
 
         {(upcomingGroups.length === 0 && overdueGroups.length === 0) && (
-          <div className="agenda-empty">No scheduled cards</div>
+          <div className="agenda-empty">{t('noScheduledCards', 'No scheduled cards')}</div>
         )}
 
         <div className="agenda-unscheduled-section">
@@ -254,14 +257,14 @@ const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
             ref={(el) => setHeaderRef('unscheduled', el)}
             data-date-key="unscheduled"
           >
-            <span className="agenda-unscheduled-label">Unscheduled</span>
+            <span className="agenda-unscheduled-label">{t('unscheduled', 'Unscheduled')}</span>
             <span className="agenda-unscheduled-count">{unscheduledCards.length}</span>
-            <span className={`agenda-collapse-arrow${unscheduledCollapsed ? ' rotated' : ''}`}>&#x2039;</span>
+            <span className={`agenda-collapse-arrow${unscheduledCollapsed ? ' rotated' : ''}`}>{t('x2039', '&#x2039;')}</span>
           </button>
           {!unscheduledCollapsed && (
             <div className="agenda-group-cards">
               {unscheduledCards.length === 0 ? (
-                <div className="agenda-empty-inline">No unscheduled cards</div>
+                <div className="agenda-empty-inline">{t('noUnscheduledCards', 'No unscheduled cards')}</div>
               ) : (
                 unscheduledCards.map(({ card, columnName }) => (
                   <div key={card.id} className="mobile-cal-card" onClick={() => onOpenInBoard(card.id)}>
@@ -274,7 +277,7 @@ const MobileAgendaView = forwardRef<MobileAgendaHandle, MobileAgendaViewProps>(
                         <button
                           className="mobile-cal-card-btn"
                           onClick={() => dateInputRefs.current.get(card.id)?.showPicker()}
-                        >Schedule</button>
+                        >{t('schedule', 'Schedule')}</button>
                         <input
                           ref={(el) => setDateInputRef(card.id, el)}
                           type="date"

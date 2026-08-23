@@ -45,6 +45,8 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    ports:
+      - "3001:3001"
 
   client:
     image: ghcr.io/bshandley/pliny-client:latest

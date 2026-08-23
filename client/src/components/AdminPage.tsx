@@ -6,6 +6,7 @@ import OidcSettings from './OidcSettings';
 import TemplateGallery from './TemplateGallery';
 import GeneralSettings from './GeneralSettings';
 import SharedBoards from './SharedBoards';
+import { useTranslation } from 'react-i18next'
 
 interface AdminPageProps {
   onBack: () => void;
@@ -63,6 +64,7 @@ const TABS: { key: AdminTab; label: string; route: string | null }[] = [
 ];
 
 export default function AdminPage({ onBack, currentUser, subRoute, onNavigate }: AdminPageProps) {
+  const { t } = useTranslation()
   const activeTab = getActiveTab(subRoute);
   const memberSubRoute = activeTab === 'members' ? subRoute : null;
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -83,7 +85,7 @@ export default function AdminPage({ onBack, currentUser, subRoute, onNavigate }:
 
   return (
     <div className="admin-page">
-      <AppBar title="Admin" onBack={onBack} />
+      <AppBar title={t('admin', 'Admin')} onBack={onBack} />
       <div className="admin-layout">
         {/* Desktop sidebar */}
         <nav className="admin-sidebar">

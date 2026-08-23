@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { SharedBoard } from '../types';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useTranslation } from 'react-i18next'
 
 export default function SharedBoards() {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [boards, setBoards] = useState<SharedBoard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +28,7 @@ export default function SharedBoards() {
 
   const handleRevoke = async (board: SharedBoard) => {
     const confirmed = await confirm(
-      `Remove public link for '${board.name}'? Anyone with the link will lose access.`
+      t('removePublicLinkForNameAnyoneWithTheLinkWillLoseAccess', 'Remove public link for \'{{name}}\'? Anyone with the link will lose access.', { name: board.name })
     );
     if (!confirmed) return;
 
@@ -51,10 +53,10 @@ export default function SharedBoards() {
     return (
       <div className="shared-boards-page">
         <div className="panel-header">
-          <h2>Sharing</h2>
+          <h2>{t('sharing', 'Sharing')}</h2>
         </div>
         <div className="shared-boards-list">
-          <div className="shared-boards-loading">Loading shared boards...</div>
+          <div className="shared-boards-loading">{t('loadingSharedBoards', 'Loading shared boards...')}</div>
         </div>
       </div>
     );
@@ -64,7 +66,7 @@ export default function SharedBoards() {
     return (
       <div className="shared-boards-page">
         <div className="panel-header">
-          <h2>Sharing</h2>
+          <h2>{t('sharing', 'Sharing')}</h2>
         </div>
         <div className="shared-boards-list">
           <div className="shared-boards-error">{error}</div>
@@ -77,14 +79,14 @@ export default function SharedBoards() {
     return (
       <div className="shared-boards-page">
         <div className="panel-header">
-          <h2>Sharing</h2>
+          <h2>{t('sharing', 'Sharing')}</h2>
         </div>
         <div className="shared-boards-empty">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <p>No boards are publicly shared.</p>
+          <p>{t('noBoardsArePubliclyShared', 'No boards are publicly shared.')}</p>
         </div>
       </div>
     );
@@ -93,7 +95,7 @@ export default function SharedBoards() {
   return (
     <div className="shared-boards-page">
       <div className="panel-header">
-        <h2>Sharing</h2>
+        <h2>{t('sharing', 'Sharing')}</h2>
       </div>
       <div className="shared-boards-list">
         {boards.map(board => (
@@ -114,7 +116,7 @@ export default function SharedBoards() {
               className="btn btn-sm btn-revoke"
               onClick={() => handleRevoke(board)}
             >
-              Revoke
+              {t('revoke', 'Revoke')}
             </button>
           </div>
         ))}

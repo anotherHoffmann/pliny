@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { io, Socket } from 'socket.io-client';
 import { api } from '../api';
 import WebhookSettings from './WebhookSettings';
+import { useTranslation } from 'react-i18next'
 
 interface ApiEvent {
   id: string;
@@ -33,6 +34,7 @@ interface DevConsoleProps {
 type DevTab = 'api-log' | 'webhooks';
 
 export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<DevTab>('api-log');
   const [events, setEvents] = useState<ApiEvent[]>([]);
   const [selectedEvent, setSelectedEvent] = useState<ApiEvent | null>(null);
@@ -72,21 +74,21 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
   useEffect(() => {
     if (!isOpen) return;
     fetch('/api/dev/events', {
-      headers: { Authorization: `Bearer ${api.getToken()}` },
+      headers: { Authorization: t('bearerVal', 'Bearer {{val}}', { val: api.getToken() }) },
     })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(data => { if (Array.isArray(data)) setEvents(data); })
       .catch(() => {});
 
     fetch('/api/dev/fn-map', {
-      headers: { Authorization: `Bearer ${api.getToken()}` },
+      headers: { Authorization: t('bearerVal', 'Bearer {{val}}', { val: api.getToken() }) },
     })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(setFnMap)
       .catch(() => {});
 
     fetch('/api/dev/status', {
-      headers: { Authorization: `Bearer ${api.getToken()}` },
+      headers: { Authorization: t('bearerVal', 'Bearer {{val}}', { val: api.getToken() }) },
     })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(data => setLoggingEnabled(data.enabled))
@@ -123,7 +125,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
       const res = await fetch('/api/dev/status', {
         method: 'PUT',
         headers: {
-          Authorization: `Bearer ${api.getToken()}`,
+          Authorization: t('bearerVal', 'Bearer {{val}}', { val: api.getToken() }),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ enabled: !loggingEnabled }),
@@ -137,10 +139,10 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
 
   const formatAge = useCallback((timestamp: string) => {
     const seconds = Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000);
-    if (seconds < 60) return `${seconds}s ago`;
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return `${Math.floor(seconds / 86400)}d ago`;
+    if (seconds < 60) return t('secondssAgo', '{{seconds}}s ago', { seconds });
+    if (seconds < 3600) return t('valmAgo', '{{val}}m ago', { val: Math.floor(seconds / 60) });
+    if (seconds < 86400) return t('valhAgo', '{{val}}h ago', { val: Math.floor(seconds / 3600) });
+    return t('valdAgo', '{{val}}d ago', { val: Math.floor(seconds / 86400) });
   }, []);
 
   const getStatusClass = (status: number) => {
@@ -161,17 +163,17 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
 
   const generateCode = (event: ApiEvent, format: 'fetch' | 'curl' | 'python'): string => {
     const baseUrl = window.location.origin;
-    const url = `${baseUrl}${event.path}`;
+    const url = t('baseurlpath', '{{baseUrl}}{{path}}', { baseUrl, path: event.path });
     const hasBody = event.requestBody && Object.keys(event.requestBody as object).length > 0;
     const bodyStr = hasBody ? JSON.stringify(event.requestBody, null, 2) : '';
 
     if (format === 'fetch') {
       let code = `fetch('${url}'`;
       if (event.method !== 'GET' || hasBody) {
-        code += `, {\n  method: '${event.method}'`;
-        code += `,\n  headers: {\n    'Content-Type': 'application/json',\n    'Authorization': 'Bearer YOUR_TOKEN'\n  }`;
+        code += t('methodMethod', ', {\n  method: \'{{method}}\'', { method: event.method });
+        code += t('nHeadersNContenttypeApplicationjsonnAuthorizationBearerYour_tokenn', ',\\n  headers: {\\n    \'Content-Type\': \'application/json\',\\n    \'Authorization\': \'Bearer YOUR_TOKEN\'\\n  }');
         if (hasBody) {
-          code += `,\n  body: JSON.stringify(${bodyStr})`;
+          code += t('bodyJsonstringifybodystr', ',\n  body: JSON.stringify({{bodyStr}})', { bodyStr });
         }
         code += '\n}';
       }
@@ -180,19 +182,19 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
     }
 
     if (format === 'curl') {
-      let cmd = `curl -X ${event.method} '${url}'`;
-      cmd += ` \\\n  -H 'Content-Type: application/json'`;
-      cmd += ` \\\n  -H 'Authorization: Bearer YOUR_TOKEN'`;
+      let cmd = t('curlXMethodUrl', 'curl -X {{method}} \'{{url}}\'', { method: event.method, url });
+      cmd += t('nHContenttypeApplicationjson', '\\\\\\n  -H \'Content-Type: application/json\'');
+      cmd += t('nHAuthorizationBearerYour_token', '\\\\\\n  -H \'Authorization: Bearer YOUR_TOKEN\'');
       if (hasBody) {
-        cmd += ` \\\n  -d '${JSON.stringify(event.requestBody)}'`;
+        cmd += t('dVal', '\\\n  -d \'{{val}}\'', { val: JSON.stringify(event.requestBody) });
       }
       return cmd;
     }
 
     // Python
-    let code = `import requests\n\nresponse = requests.${event.method.toLowerCase()}(\n    '${url}',\n    headers={\n        'Content-Type': 'application/json',\n        'Authorization': 'Bearer YOUR_TOKEN'\n    }`;
+    let code = t('importRequestsResponseRequestsvalUrlHeadersContenttypeApplicationjsonAuthorizationBearerYour_token', 'import requests\n\nresponse = requests.{{val}}(\n    \'{{url}}\',\n    headers={\n        \'Content-Type\': \'application/json\',\n        \'Authorization\': \'Bearer YOUR_TOKEN\'\n    }', { val: event.method.toLowerCase(), url });
     if (hasBody) {
-      code += `,\n    json=${bodyStr.replace(/"/g, "'")}`;
+      code += t('jsonval', ',\n    json={{val}}', { val: bodyStr.replace(/"/g, "'") });
     }
     code += '\n)';
     return code;
@@ -209,12 +211,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
   const tryRequest = async () => {
     if (!selectedEvent) return;
     const code = generateCode(selectedEvent, 'fetch');
-    const html = `<!DOCTYPE html><html><head><title>Try Request</title></head><body>
-      <pre>${code}</pre>
-      <script>
-        ${code}.then(r => r.json()).then(console.log).catch(console.error);
-      </script>
-    </body></html>`;
+    const html = t('doctypeHtmlhtmlheadtitletryRequesttitleheadbodyPrecodepreScriptCode2thenrRjsonthenconsolelogcatchconsoleerrorScriptBodyhtml', '<!DOCTYPE html><html><head><title>Try Request</title></head><body>\n      <pre>{{code}}</pre>\n      <script>\n        {{code2}}.then(r => r.json()).then(console.log).catch(console.error);\n      </script>\n    </body></html>', { code, code2: code });
     const blob = new Blob([html], { type: 'text/html' });
     window.open(URL.createObjectURL(blob));
   };
@@ -232,7 +229,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
             <svg className="devconsole-logo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
             </svg>
-            <h2>API Console</h2>
+            <h2>{t('apiConsole', 'API Console')}</h2>
           </div>
           <div className="devconsole-tabs">
             <button
@@ -242,7 +239,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
               </svg>
-              API Log
+              {t('apiLog', 'API Log')}
             </button>
             <button
               className={`devconsole-tab ${activeTab === 'webhooks' ? 'active' : ''}`}
@@ -252,10 +249,10 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </svg>
-              Webhooks
+              {t('webhooks', 'Webhooks')}
             </button>
           </div>
-          <button className="devconsole-close" onClick={onClose} aria-label="Close">
+          <button className="devconsole-close" onClick={onClose} aria-label={t('close', 'Close')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -272,19 +269,19 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
             <div className="devconsole-toolbar">
               <div className="devconsole-filters">
                 <select value={filterMethod} onChange={e => setFilterMethod(e.target.value)}>
-                  <option value="">All Methods</option>
+                  <option value="">{t('allMethods', 'All Methods')}</option>
                   <option value="GET">GET</option>
-                  <option value="POST">POST</option>
+                  <option value="POST">{t('post', 'POST')}</option>
                   <option value="PUT">PUT</option>
-                  <option value="DELETE">DELETE</option>
-                  <option value="PATCH">PATCH</option>
+                  <option value="DELETE">{t('delete2', 'DELETE')}</option>
+                  <option value="PATCH">{t('patch', 'PATCH')}</option>
                 </select>
                 <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                  <option value="">All Status</option>
-                  <option value="2">2xx Success</option>
-                  <option value="3">3xx Redirect</option>
-                  <option value="4">4xx Client Error</option>
-                  <option value="5">5xx Server Error</option>
+                  <option value="">{t('allStatus', 'All Status')}</option>
+                  <option value="2">{t('2xxSuccess', '2xx Success')}</option>
+                  <option value="3">{t('3xxRedirect', '3xx Redirect')}</option>
+                  <option value="4">{t('4xxClientError', '4xx Client Error')}</option>
+                  <option value="5">{t('5xxServerError', '5xx Server Error')}</option>
                 </select>
                 <div className="devconsole-filter-input">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -292,7 +289,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                   </svg>
                   <input
                     type="text"
-                    placeholder="Filter path..."
+                    placeholder={t('filterPath', 'Filter path...')}
                     value={filterPath}
                     onChange={e => setFilterPath(e.target.value)}
                   />
@@ -302,21 +299,21 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                 <button
                   className={`devconsole-ctrl-btn ${paused ? 'active' : ''}`}
                   onClick={() => setPaused(!paused)}
-                  title={paused ? 'Resume live feed' : 'Pause live feed'}
+                  title={paused ? t('resumeLiveFeed', 'Resume live feed') : t('pauseLiveFeed', 'Pause live feed')}
                 >
                   {paused ? (
                     <>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <polygon points="5 3 19 12 5 21 5 3" />
                       </svg>
-                      Resume
+                      {t('resume', 'Resume')}
                     </>
                   ) : (
                     <>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" />
                       </svg>
-                      Pause
+                      {t('pause', 'Pause')}
                     </>
                   )}
                 </button>
@@ -325,17 +322,17 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                   onClick={toggleLogging}
                 >
                   <span className="devconsole-recording-dot" />
-                  {loggingEnabled ? 'Logging On' : 'Logging Off'}
+                  {loggingEnabled ? t('loggingOn', 'Logging On') : t('loggingOff', 'Logging Off')}
                 </button>
                 <button
                   className="devconsole-ctrl-btn"
                   onClick={() => { setEvents([]); setSelectedEvent(null); }}
-                  title="Clear all events"
+                  title={t('clearAllEvents', 'Clear all events')}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/>
                   </svg>
-                  Clear
+                  {t('clear', 'Clear')}
                 </button>
               </div>
             </div>
@@ -348,8 +345,8 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
                     </svg>
-                    <p>No API events captured</p>
-                    <span>Make some requests to see them here</span>
+                    <p>{t('noApiEventsCaptured', 'No API events captured')}</p>
+                    <span>{t('makeSomeRequestsToSeeThemHere', 'Make some requests to see them here')}</span>
                   </div>
                 ) : (
                   filteredEvents.map(event => (
@@ -365,7 +362,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                       <span className={`devconsole-event-status ${getStatusClass(event.statusCode)}`}>
                         {event.statusCode}
                       </span>
-                      <span className="devconsole-event-duration">{event.durationMs}ms</span>
+                      <span className="devconsole-event-duration">{t('durationmsms', '{{durationMs}}ms', { durationMs: event.durationMs })}</span>
                       <span className="devconsole-event-age">{formatAge(event.timestamp)}</span>
                       {event.fnName && (
                         <span className="devconsole-event-fn">{event.fnName}</span>
@@ -392,28 +389,28 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
 
                     <div className="devconsole-detail-meta">
                       <div className="devconsole-meta-item">
-                        <span className="devconsole-meta-label">Duration</span>
-                        <span className="devconsole-meta-value">{selectedEvent.durationMs}ms</span>
+                        <span className="devconsole-meta-label">{t('duration', 'Duration')}</span>
+                        <span className="devconsole-meta-value">{t('durationmsms', '{{durationMs}}ms', { durationMs: selectedEvent.durationMs })}</span>
                       </div>
                       <div className="devconsole-meta-item">
-                        <span className="devconsole-meta-label">User</span>
+                        <span className="devconsole-meta-label">{t('user', 'User')}</span>
                         <span className="devconsole-meta-value">{selectedEvent.userId ?? 'N/A'}</span>
                       </div>
                       {selectedEvent.tokenId && (
                         <div className="devconsole-meta-item">
-                          <span className="devconsole-meta-label">Token</span>
+                          <span className="devconsole-meta-label">{t('token', 'Token')}</span>
                           <span className="devconsole-meta-value devconsole-mono">{selectedEvent.tokenId}</span>
                         </div>
                       )}
                       <div className="devconsole-meta-item">
-                        <span className="devconsole-meta-label">Time</span>
+                        <span className="devconsole-meta-label">{t('time', 'Time')}</span>
                         <span className="devconsole-meta-value">{new Date(selectedEvent.timestamp).toLocaleString()}</span>
                       </div>
                     </div>
 
                     {selectedEvent.fnName && fnMap[selectedEvent.fnName] && (
                       <div className="devconsole-section">
-                        <h4>Frontend Function</h4>
+                        <h4>{t('frontendFunction', 'Frontend Function')}</h4>
                         <div className="devconsole-fn-card">
                           <div className="devconsole-fn-sig">
                             {fnMap[selectedEvent.fnName].signature}
@@ -430,7 +427,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
 
                     {selectedEvent.requestBody && Object.keys(selectedEvent.requestBody as object).length > 0 && (
                       <div className="devconsole-section">
-                        <h4>Request Body</h4>
+                        <h4>{t('requestBody', 'Request Body')}</h4>
                         <pre className="devconsole-json">
                           {JSON.stringify(selectedEvent.requestBody, null, 2)}
                         </pre>
@@ -439,7 +436,7 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
 
                     {selectedEvent.responseBody && (
                       <div className="devconsole-section">
-                        <h4>Response Body</h4>
+                        <h4>{t('responseBody', 'Response Body')}</h4>
                         <pre className="devconsole-json">
                           {JSON.stringify(selectedEvent.responseBody, null, 2)}
                         </pre>
@@ -452,9 +449,9 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                           value={copyFormat}
                           onChange={e => setCopyFormat(e.target.value as 'fetch' | 'curl' | 'python')}
                         >
-                          <option value="fetch">JavaScript</option>
-                          <option value="curl">cURL</option>
-                          <option value="python">Python</option>
+                          <option value="fetch">{t('javascript', 'JavaScript')}</option>
+                          <option value="curl">{t('curl', 'cURL')}</option>
+                          <option value="python">{t('python', 'Python')}</option>
                         </select>
                         <button onClick={copyCode}>
                           {copied ? 'Copied!' : 'Copy'}
@@ -464,12 +461,12 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <polygon points="5 3 19 12 5 21 5 3" />
                         </svg>
-                        Try It
+                        {t('tryIt', 'Try It')}
                       </button>
                     </div>
 
                     <div className="devconsole-section">
-                      <h4>Generated Code</h4>
+                      <h4>{t('generatedCode', 'Generated Code')}</h4>
                       <pre className="devconsole-code">
                         {generateCode(selectedEvent, copyFormat)}
                       </pre>
@@ -480,8 +477,8 @@ export default function DevConsole({ isOpen, onClose }: DevConsoleProps) {
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/>
                     </svg>
-                    <p>Select an event to inspect</p>
-                    <span>Click any request from the list</span>
+                    <p>{t('selectAnEventToInspect', 'Select an event to inspect')}</p>
+                    <span>{t('clickAnyRequestFromTheList', 'Click any request from the list')}</span>
                   </div>
                 )}
               </div>

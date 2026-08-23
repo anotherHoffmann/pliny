@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { api } from '../api';
+import { useTranslation } from 'react-i18next'
 
 export default function GeneralSettings() {
+  const { t } = useTranslation()
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -120,7 +122,7 @@ export default function GeneralSettings() {
       const result = await api.testSmtp(smtpTestEmail);
       setSmtpTestStatus({ type: 'success', message: result.message });
     } catch (err: any) {
-      setSmtpTestStatus({ type: 'error', message: err.message || 'Failed to send test email' });
+      setSmtpTestStatus({ type: 'error', message: err.message || t('failedToSendTestEmail', 'Failed to send test email') });
     } finally {
       setSmtpTestSending(false);
     }
@@ -133,7 +135,7 @@ export default function GeneralSettings() {
   return (
     <div className="general-settings">
       <div className="panel-header">
-        <h2>General</h2>
+        <h2>{t('general', 'General')}</h2>
       </div>
 
       <div className="settings-card">
@@ -141,12 +143,12 @@ export default function GeneralSettings() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
-          <h3>Registration</h3>
+          <h3>{t('registration', 'Registration')}</h3>
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">Open registration</div>
-            <div className="setting-desc">When enabled, anyone can create an account. When disabled, only admins can create users.</div>
+            <div className="setting-label">{t('openRegistration', 'Open registration')}</div>
+            <div className="setting-desc">{t('whenEnabledAnyoneCanCreateAnAccountWhenDisabledOnlyAdminsCanCreateUsers', 'When enabled, anyone can create an account. When disabled, only admins can create users.')}</div>
           </div>
           <button
             className={`toggle-switch${registrationEnabled ? ' active' : ''}`}
@@ -165,12 +167,12 @@ export default function GeneralSettings() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />
           </svg>
-          <h3>Email (SMTP)</h3>
+          <h3>{t('emailSmtp', 'Email (SMTP)')}</h3>
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">SMTP Host</div>
-            <div className="setting-desc">Your mail server hostname</div>
+            <div className="setting-label">{t('smtpHost', 'SMTP Host')}</div>
+            <div className="setting-desc">{t('yourMailServerHostname', 'Your mail server hostname')}</div>
           </div>
           <input
             type="text"
@@ -182,8 +184,8 @@ export default function GeneralSettings() {
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">Port</div>
-            <div className="setting-desc">587 (STARTTLS) or 465 (implicit SSL)</div>
+            <div className="setting-label">{t('port', 'Port')}</div>
+            <div className="setting-desc">{t('587StarttlsOr465ImplicitSsl', '587 (STARTTLS) or 465 (implicit SSL)')}</div>
           </div>
           <input
             type="text"
@@ -195,8 +197,8 @@ export default function GeneralSettings() {
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">Username</div>
-            <div className="setting-desc">SMTP authentication username</div>
+            <div className="setting-label">{t('username', 'Username')}</div>
+            <div className="setting-desc">{t('smtpAuthenticationUsername', 'SMTP authentication username')}</div>
           </div>
           <input
             type="text"
@@ -208,8 +210,8 @@ export default function GeneralSettings() {
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">Password</div>
-            <div className="setting-desc">SMTP authentication password</div>
+            <div className="setting-label">{t('password', 'Password')}</div>
+            <div className="setting-desc">{t('smtpAuthenticationPassword', 'SMTP authentication password')}</div>
           </div>
           <div className="password-input-wrapper" style={{ width: '220px' }}>
             <input
@@ -230,8 +232,8 @@ export default function GeneralSettings() {
         </div>
         <div className="setting-row">
           <div className="setting-info">
-            <div className="setting-label">From Address</div>
-            <div className="setting-desc">Sender email address for outgoing mail</div>
+            <div className="setting-label">{t('fromAddress', 'From Address')}</div>
+            <div className="setting-desc">{t('senderEmailAddressForOutgoingMail', 'Sender email address for outgoing mail')}</div>
           </div>
           <input
             type="email"
@@ -244,7 +246,7 @@ export default function GeneralSettings() {
         <div className="setting-row">
           <div className="setting-info">
             <div className="setting-label">TLS</div>
-            <div className="setting-desc">Encrypt connections — SSL on port 465, STARTTLS on port 587</div>
+            <div className="setting-desc">{t('encryptConnectionsSslOnPort465StarttlsOnPort587', 'Encrypt connections — SSL on port 465, STARTTLS on port 587')}</div>
           </div>
           <button
             className={`toggle-switch${smtpTls ? ' active' : ''}`}
@@ -259,7 +261,7 @@ export default function GeneralSettings() {
           {smtpSaved && (
             <span style={{ fontSize: '0.85rem', color: 'var(--text-success, #2d7a46)', display: 'flex', alignItems: 'center', gap: '5px' }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Saved
+              {t('saved', 'Saved')}
             </span>
           )}
           <button
@@ -274,8 +276,8 @@ export default function GeneralSettings() {
         </div>
         <div className="setting-row setting-row-last" style={{ alignItems: 'flex-start' }}>
           <div className="setting-info">
-            <div className="setting-label">Test Connection</div>
-            <div className="setting-desc">Send a test email to verify your SMTP settings</div>
+            <div className="setting-label">{t('testConnection', 'Test Connection')}</div>
+            <div className="setting-desc">{t('sendATestEmailToVerifyYourSmtpSettings', 'Send a test email to verify your SMTP settings')}</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -294,7 +296,7 @@ export default function GeneralSettings() {
                 disabled={smtpTestSending || !smtpTestEmail}
                 style={{ whiteSpace: 'nowrap' }}
               >
-                {smtpTestSending ? 'Sending...' : 'Send Test'}
+                {smtpTestSending ? 'Sending...' : t('sendTest', 'Send Test')}
               </button>
             </div>
             {smtpTestStatus && (

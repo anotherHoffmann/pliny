@@ -19,6 +19,8 @@ import GlobalSearchModal from './components/GlobalSearchModal';
 import KeyboardShortcutsModal from './components/KeyboardShortcutsModal';
 import PublicBoard from './components/PublicBoard';
 import "./i18n.ts";
+import { useTranslation } from 'react-i18next'
+import i18next from 'i18next'
 
 type Page = 'boards' | 'users' | 'board' | 'notifications' | 'profile';
 
@@ -42,11 +44,11 @@ function timeAgo(dateStr: string): string {
   const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
   if (seconds < 60) return 'just now';
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return i18next.t('minutesmAgo', '{{minutes}}m ago', { minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return i18next.t('hourshAgo', '{{hours}}h ago', { hours });
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return i18next.t('daysdAgo', '{{days}}d ago', { days });
 }
 
 function AppRouter() {
@@ -58,6 +60,7 @@ function AppRouter() {
 }
 
 function App() {
+  const { t } = useTranslation()
   const [user, setUser] = useState<User | null>(null);
   const [currentBoardId, setCurrentBoardId] = useState<string | null>(null);
   const [page, setPage] = useState<Page>('boards');
@@ -346,8 +349,8 @@ function App() {
     document.documentElement.animate(
       {
         clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${maxRadius}px at ${x}px ${y}px)`,
+          t('circle0pxAtXpxYpx', 'circle(0px at {{x}}px {{y}}px)', { x, y }),
+          t('circlemaxradiuspxAtXpxYpx', 'circle({{maxRadius}}px at {{x}}px {{y}}px)', { maxRadius, x, y }),
         ],
       },
       {
@@ -424,17 +427,17 @@ function App() {
 
   // Global keyboard shortcuts
   const globalShortcuts: Shortcut[] = useMemo(() => [
-    { key: 'k', meta: true, description: 'Open global search', group: 'Global' as const, action: () => setSearchOpen(true) },
-    { key: '?', description: 'Toggle keyboard shortcuts help', group: 'Global' as const, action: () => setShortcutsOpen(prev => !prev) },
-    { key: 'Escape', description: 'Close open modal / clear selection', group: 'Global' as const, action: () => {
+    { key: 'k', meta: true, description: t('openGlobalSearch', 'Open global search'), group: 'Global' as const, action: () => setSearchOpen(true) },
+    { key: '?', description: t('toggleKeyboardShortcutsHelp', 'Toggle keyboard shortcuts help'), group: 'Global' as const, action: () => setShortcutsOpen(prev => !prev) },
+    { key: 'Escape', description: t('closeOpenModalClearSelection', 'Close open modal / clear selection'), group: 'Global' as const, action: () => {
       if (shortcutsOpen) { setShortcutsOpen(false); return; }
       if (searchOpen) { setSearchOpen(false); return; }
     }},
-    { key: 'g b', description: 'Go to Boards list', group: 'Navigation' as const, action: () => navigateTo('boards') },
-    { key: 'g c', description: 'Go to Calendar view', group: 'Navigation' as const, action: () => {
+    { key: 'g b', description: t('goToBoardsList', 'Go to Boards list'), group: 'Navigation' as const, action: () => navigateTo('boards') },
+    { key: 'g c', description: t('goToCalendarView', 'Go to Calendar view'), group: 'Navigation' as const, action: () => {
       if (page === 'board' && currentBoardId) handleViewChange('calendar');
     }},
-    { key: 'g s', description: 'Go to Settings', group: 'Navigation' as const, action: () => {
+    { key: 'g s', description: t('goToSettings', 'Go to Settings'), group: 'Navigation' as const, action: () => {
       if (user?.role === 'ADMIN') navigateTo('users');
     }},
   ], [searchOpen, shortcutsOpen, user, navigateTo, page, currentBoardId, handleViewChange]);
@@ -444,19 +447,19 @@ function App() {
   // Full shortcut list for the help overlay (includes board + card shortcuts for display)
   const allShortcutsForHelp: Shortcut[] = useMemo(() => [
     ...globalShortcuts,
-    { key: 'n', description: 'New card in first column', group: 'Board' as const, action: () => {} },
-    { key: 'c', description: 'New column', group: 'Board' as const, action: () => {} },
-    { key: 'f', description: 'Focus filter', group: 'Board' as const, action: () => {} },
-    { key: 'h', description: 'Toggle hide subtasks', group: 'Board' as const, action: () => {} },
-    { key: 'a', meta: true, description: 'Select all visible cards', group: 'Board' as const, action: () => {} },
-    { key: 'Delete', description: 'Archive selected cards', group: 'Board' as const, action: () => {} },
-    { key: 'e', description: 'Edit title', group: 'Card' as const, action: () => {} },
-    { key: 'l', description: 'Labels', group: 'Card' as const, action: () => {} },
-    { key: 'a', description: 'Assignees', group: 'Card' as const, action: () => {} },
-    { key: 'd', description: 'Due date', group: 'Card' as const, action: () => {} },
-    { key: 'Enter', meta: true, description: 'Save description', group: 'Card' as const, action: () => {} },
-    { key: '[', description: 'Move to previous column', group: 'Card' as const, action: () => {} },
-    { key: ']', description: 'Move to next column', group: 'Card' as const, action: () => {} },
+    { key: 'n', description: t('newCardInFirstColumn', 'New card in first column'), group: 'Board' as const, action: () => {} },
+    { key: 'c', description: t('newColumn', 'New column'), group: 'Board' as const, action: () => {} },
+    { key: 'f', description: t('focusFilter', 'Focus filter'), group: 'Board' as const, action: () => {} },
+    { key: 'h', description: t('toggleHideSubtasks', 'Toggle hide subtasks'), group: 'Board' as const, action: () => {} },
+    { key: 'a', meta: true, description: t('selectAllVisibleCards', 'Select all visible cards'), group: 'Board' as const, action: () => {} },
+    { key: 'Delete', description: t('archiveSelectedCards', 'Archive selected cards'), group: 'Board' as const, action: () => {} },
+    { key: 'e', description: t('editTitle', 'Edit title'), group: 'Card' as const, action: () => {} },
+    { key: 'l', description: t('labels', 'Labels'), group: 'Card' as const, action: () => {} },
+    { key: 'a', description: t('assignees', 'Assignees'), group: 'Card' as const, action: () => {} },
+    { key: 'd', description: t('dueDate', 'Due date'), group: 'Card' as const, action: () => {} },
+    { key: 'Enter', meta: true, description: t('saveDescription', 'Save description'), group: 'Card' as const, action: () => {} },
+    { key: '[', description: t('moveToPreviousColumn', 'Move to previous column'), group: 'Card' as const, action: () => {} },
+    { key: ']', description: t('moveToNextColumn', 'Move to next column'), group: 'Card' as const, action: () => {} },
   ], [globalShortcuts]);
 
   const handleMarkNotificationRead = async (id: string) => {
@@ -542,8 +545,8 @@ function App() {
           <button
             className="login-theme-toggle"
             onClick={(e) => { toggleTheme(e); }}
-            aria-label="Toggle theme"
-            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            aria-label={t('toggleTheme', 'Toggle theme')}
+            title={t('switchToValMode', 'Switch to {{val}} mode', { val: theme === 'light' ? 'dark' : 'light' })}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {theme === 'light' ? (
@@ -598,8 +601,8 @@ function App() {
         <button
           className="login-theme-toggle"
           onClick={(e) => { toggleTheme(e); }}
-          aria-label="Toggle theme"
-          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          aria-label={t('toggleTheme', 'Toggle theme')}
+          title={t('switchToValMode', 'Switch to {{val}} mode', { val: theme === 'light' ? 'dark' : 'light' })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {theme === 'light' ? (
@@ -634,18 +637,18 @@ function App() {
         />
       ) : page === 'notifications' ? (
         <div className="notification-page">
-          <AppBar title="Notifications" onBack={handleBackFromNotifications}>
+          <AppBar title={t('notifications', 'Notifications')} onBack={handleBackFromNotifications}>
             {unreadCount > 0 && (
-              <button onClick={handleMarkAllNotificationsRead} className="notification-mark-all">Mark all read</button>
+              <button onClick={handleMarkAllNotificationsRead} className="notification-mark-all">{t('markAllRead', 'Mark all read')}</button>
             )}
           </AppBar>
           <div className="notification-page-list">
             {notifications.length === 0 ? (
-              <div className="notification-empty">No notifications yet</div>
+              <div className="notification-empty">{t('noNotificationsYet', 'No notifications yet')}</div>
             ) : (
               notifications.map(notif => {
-                const cardTitle = notif.detail?.card_title || 'a card';
-                const action = notif.type === 'mention_card' ? 'added you to' : 'mentioned you on';
+                const cardTitle = notif.detail?.card_title || t('aCard', 'a card');
+                const action = notif.type === 'mention_card' ? t('addedYouTo', 'added you to') : t('mentionedYouOn', 'mentioned you on');
                 return (
                   <button
                     key={notif.id}
@@ -655,7 +658,7 @@ function App() {
                     <div className="notification-content">
                       <span className="notification-text">
                         <strong>{notif.actor_username}</strong> {action} <strong>{cardTitle}</strong>
-                        {notif.board_name && <span className="notification-board"> in {notif.board_name}</span>}
+                        {notif.board_name && <span className="notification-board">{t('inBoard_name', 'in {{board_name}}', { board_name: notif.board_name })}</span>}
                       </span>
                       <span className="notification-time">{timeAgo(notif.created_at)}</span>
                     </div>

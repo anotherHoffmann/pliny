@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { api } from '../api';
 import { User, BoardMember } from '../types';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useTranslation } from 'react-i18next'
 
 interface BoardMembersProps {
   boardId: string;
@@ -103,6 +104,7 @@ function RolePicker({ value, onChange }: { value: string; onChange: (role: strin
 }
 
 export default function BoardMembers({ boardId, onClose, currentUserRole }: BoardMembersProps) {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [members, setMembers] = useState<BoardMember[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
@@ -142,7 +144,7 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
   };
 
   const handleRemoveMember = async (userId: string, username: string) => {
-    if (!await confirm(`Remove "${username}" from this board?`, { confirmLabel: 'Remove' })) return;
+    if (!await confirm(t('removeUsernameFromThisBoard', 'Remove "{{username}}" from this board?', { username }), { confirmLabel: 'Remove' })) return;
     try {
       await api.removeBoardMember(boardId, userId);
       loadData();
@@ -177,11 +179,11 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
             </svg>
           </div>
           <div>
-            <h2>Members</h2>
+            <h2>{t('members', 'Members')}</h2>
             <p className="bm-subtitle">
               {currentUserRole === 'ADMIN'
-                ? 'Manage who has access and what they can do.'
-                : `${members.length} member${members.length !== 1 ? 's' : ''} on this board`}
+                ? t('manageWhoHasAccessAndWhatTheyCanDo', 'Manage who has access and what they can do.')
+                : t('lengthMembervalOnThisBoard', '{{length}} member{{val}} on this board', { length: members.length, val: members.length !== 1 ? 's' : '' })}
             </p>
           </div>
         </div>
@@ -193,14 +195,14 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
             {/* Add member */}
             {currentUserRole === 'ADMIN' && availableUsers.length > 0 && (
               <div className="bm-add-section">
-                <div className="bm-add-label">Add a member</div>
+                <div className="bm-add-label">{t('addAMember', 'Add a member')}</div>
                 <div className="bm-add-row">
                   <select
                     value={selectedUserId}
                     onChange={(e) => setSelectedUserId(e.target.value)}
                     className="bm-select"
                   >
-                    <option value="">Choose a user...</option>
+                    <option value="">{t('chooseAUser', 'Choose a user...')}</option>
                     {availableUsers.map((user) => (
                       <option key={user.id} value={user.id}>{user.username}</option>
                     ))}
@@ -210,16 +212,16 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
                     onChange={(e) => setSelectedRole(e.target.value)}
                     className="bm-select bm-select-role"
                   >
-                    <option value="ADMIN">Admin</option>
-                    <option value="EDITOR">Editor</option>
-                    <option value="VIEWER">Viewer</option>
+                    <option value="ADMIN">{t('admin', 'Admin')}</option>
+                    <option value="EDITOR">{t('editor', 'Editor')}</option>
+                    <option value="VIEWER">{t('viewer', 'Viewer')}</option>
                   </select>
                   <button
                     onClick={handleAddMember}
                     className="btn-primary btn-sm"
                     disabled={!selectedUserId}
                   >
-                    Add
+                    {t('add2', 'Add')}
                   </button>
                 </div>
               </div>
@@ -233,7 +235,7 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
                     <circle cx="20" cy="15" r="7" stroke="currentColor" strokeWidth="1.5"/>
                     <path d="M8 35c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
                   </svg>
-                  <span>No members yet</span>
+                  <span>{t('noMembersYet', 'No members yet')}</span>
                 </div>
               ) : (
                 members.map((member, i) => (
@@ -260,7 +262,7 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
                         className="bm-remove"
                         type="button"
                       >
-                        Remove
+                        {t('remove', 'Remove')}
                       </button>
                     )}
                   </div>
@@ -272,7 +274,7 @@ export default function BoardMembers({ boardId, onClose, currentUserRole }: Boar
 
         <div className="modal-actions">
           <button onClick={onClose} className="btn-secondary">
-            Close
+            {t('close', 'Close')}
           </button>
         </div>
       </div>

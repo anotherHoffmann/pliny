@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { Label } from '../types';
 import { useConfirm } from '../contexts/ConfirmContext';
+import { useTranslation } from 'react-i18next'
 
 const PRESET_COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e',
@@ -14,6 +15,7 @@ interface BoardLabelsProps {
 }
 
 export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
+  const { t } = useTranslation()
   const confirm = useConfirm();
   const [labels, setLabels] = useState<Label[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +73,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!await confirm(`Delete label "${name}"?`, { confirmLabel: 'Delete' })) return;
+    if (!await confirm(t('deleteLabelName', 'Delete label "{{name}}"?', { name }), { confirmLabel: 'Delete' })) return;
     try {
       await api.deleteLabel(id);
       loadLabels();
@@ -83,8 +85,8 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
-        <h2>Manage Labels</h2>
-        <p className="modal-subtitle">Create color-coded labels to categorize cards.</p>
+        <h2>{t('manageLabels', 'Manage Labels')}</h2>
+        <p className="modal-subtitle">{t('createColorcodedLabelsToCategorizeCards', 'Create color-coded labels to categorize cards.')}</p>
 
         {loading ? (
           <div className="loading-inline"><div className="spinner"></div></div>
@@ -95,7 +97,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Label name..."
+                placeholder={t('labelName', 'Label name...')}
                 className="label-name-input"
                 autoFocus
                 maxLength={50}
@@ -108,18 +110,18 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
                     className={`color-swatch ${newColor === color ? 'selected' : ''}`}
                     style={{ background: color }}
                     onClick={() => setNewColor(color)}
-                    aria-label={`Color ${color}`}
+                    aria-label={t('colorColor', 'Color {{color}}', { color })}
                   />
                 ))}
               </div>
               <button type="submit" className="btn-primary btn-sm" disabled={!newName.trim()}>
-                Add
+                {t('add2', 'Add')}
               </button>
             </form>
 
             <div className="labels-list">
               {labels.length === 0 ? (
-                <p className="empty-assignees">No labels yet.</p>
+                <p className="empty-assignees">{t('noLabelsYet', 'No labels yet.')}</p>
               ) : (
                 labels.map((label) => (
                   <div key={label.id} className={`label-item ${editingId === label.id ? 'label-item-editing' : ''}`}>
@@ -148,7 +150,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
                               style={{ background: color }}
                               onMouseDown={(e) => e.preventDefault()}
                               onClick={() => handleColorChange(label, color)}
-                              aria-label={`Color ${color}`}
+                              aria-label={t('colorColor', 'Color {{color}}', { color })}
                             />
                           ))}
                         </div>
@@ -158,7 +160,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
                         className="label-pill label-pill-editable"
                         style={{ background: label.color }}
                         onClick={() => { setEditingId(label.id); setEditingName(label.name); setEditingColor(label.color); }}
-                        title="Click to edit"
+                        title={t('clickToEdit', 'Click to edit')}
                       >
                         {label.name}
                       </span>
@@ -166,7 +168,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
                     <button
                       onClick={() => handleDelete(label.id, label.name)}
                       className="btn-sm btn-delete-assignee"
-                      title="Delete label"
+                      title={t('deleteLabel', 'Delete label')}
                     >
                       ×
                     </button>
@@ -178,7 +180,7 @@ export default function BoardLabels({ boardId, onClose }: BoardLabelsProps) {
         )}
 
         <div className="modal-actions">
-          <button onClick={onClose} className="btn-secondary">Close</button>
+          <button onClick={onClose} className="btn-secondary">{t('close', 'Close')}</button>
         </div>
       </div>
     </div>
